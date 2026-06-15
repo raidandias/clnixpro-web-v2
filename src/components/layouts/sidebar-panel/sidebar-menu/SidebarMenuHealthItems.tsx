@@ -21,7 +21,7 @@ const SidebarMenuHealthItems = () => {
             <MenuItem title="Procedimentos" icon="ph:stethoscope-duotone">
               <SubMenuItem
                 title="Novo Procedimento"
-                href="/health-items/service/save"
+                href="/health-items/service/home"
               />
               <SubMenuItem
                 title="Gerenciar Procedimento"
@@ -31,7 +31,7 @@ const SidebarMenuHealthItems = () => {
             <MenuItem title="Produtos" icon="ph:syringe-duotone">
               <SubMenuItem
                 title="Novo Produto"
-                href="/health-items/product/save"
+                href="/health-items/product/home"
               />
               <SubMenuItem
                 title="Gerenciar Produtos"
@@ -41,7 +41,7 @@ const SidebarMenuHealthItems = () => {
             <MenuItem title="Exames" icon="ph:microscope-duotone">
               <SubMenuItem
                 title="Novo Exame"
-                href="/health-items/exam/save"
+                href="/health-items/exam/home"
               />
               <SubMenuItem
                 title="Gerenciar Exames"

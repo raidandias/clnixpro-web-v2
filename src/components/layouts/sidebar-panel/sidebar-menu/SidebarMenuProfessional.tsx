@@ -21,7 +21,7 @@ const SidebarMenuProfessional = () => {
             <MenuItem title="Profissionais de Saúde" icon="ph:user-circle-gear-duotone">
               <SubMenuItem
                 title="Novo Profissional"
-                href="/health-professional/save"
+                href="/health-professional/home"
               />
               <SubMenuItem
                 title="Gerenciar Profissionais"

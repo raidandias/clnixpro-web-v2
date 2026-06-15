@@ -14,7 +14,7 @@ const SidebarMenuPatient = () => {
         <ul id="health-patient-menu" className="animate-[fadeInLeft_.5s] px-4 py-3">
           <MenuContextProvider>
             <MenuItem title="Pacientes" icon="ph:user-list-duotone">
-              <SubMenuItem title="Novo Paciente" href="/health-patient/save" />
+              <SubMenuItem title="Novo Paciente" href="/health-patient/home" />
               <SubMenuItem
                 title="Gerenciar Pacientes"
                 href="/health-patient/home"

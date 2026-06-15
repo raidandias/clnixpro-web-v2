@@ -20,8 +20,8 @@ const SidebarMenuHealthInsurance = () => {
           <MenuContextProvider>
             <MenuItem title="Convênios" icon="ph:shield-duotone">
               <SubMenuItem
-                title="Novo Convênios"
-                href="/health-insurance/save"
+                title="Novo Convênio"
+                href="/health-insurance"
               />
               <SubMenuItem
                 title="Gerenciar Convênios"

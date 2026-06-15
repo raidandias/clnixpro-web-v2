@@ -21,7 +21,7 @@ const SidebarMenuSchedule = () => {
             <MenuItem title="Agendamentos" icon="ph:calendar-duotone">
               <SubMenuItem
                 title="Novo Agendamento"
-                href="/health-schedule/save"
+                href="/health-schedule/home"
               />
               <SubMenuItem
                 title="Gerenciar Agendamentos"

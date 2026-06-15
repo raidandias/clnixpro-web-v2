@@ -1,0 +1,230 @@
+export const base = [
+  {
+    href: '/documentation/avatar',
+    title: 'Avatars',
+    subtitle: 'All avatar props',
+    icon: 'ph:horse-duotone',
+  },
+  {
+    href: '/documentation/button',
+    title: 'Buttons',
+    subtitle: 'All button props',
+    icon: 'ph:subtract-duotone',
+  },
+  {
+    href: '/documentation/button-link',
+    title: 'Button links',
+    subtitle: 'All button link props',
+    icon: 'ph:link-simple-horizontal-duotone',
+  },
+  {
+    href: '/documentation/button-icon',
+    title: 'Icon buttons',
+    subtitle: 'All icon button props',
+    icon: 'ph:lightning-duotone',
+  },
+  {
+    href: '/documentation/breadcrumb',
+    title: 'Breadcrumb',
+    subtitle: 'All breadcrumb props',
+    icon: 'ph:dots-three-outline-duotone',
+  },
+  {
+    href: '/documentation/card',
+    title: 'Cards',
+    subtitle: 'All card props',
+    icon: 'ph:identification-card-duotone',
+  },
+  {
+    href: '/documentation/dropdown',
+    title: 'Dropdowns',
+    subtitle: 'All dropdown props',
+    icon: 'ph:unite-square-duotone',
+  },
+  {
+    href: '/documentation/iconbox',
+    title: 'Icon boxes',
+    subtitle: 'All iconbox props',
+    icon: 'ph:hexagon-duotone',
+  },
+  {
+    href: '/documentation/loader',
+    title: 'Loaders',
+    subtitle: 'All loader props',
+    icon: 'ph:spinner-gap-duotone',
+  },
+  {
+    href: '/documentation/message',
+    title: 'Messages',
+    subtitle: 'All message props',
+    icon: 'ph:frame-corners-duotone',
+  },
+  {
+    href: '/documentation/modal',
+    title: 'Modal dialogs',
+    subtitle: 'All modal props',
+    icon: 'ph:selection-plus-duotone',
+  },
+  {
+    href: '/documentation/progress',
+    title: 'Progress bars',
+    subtitle: 'All progress props',
+    icon: 'ph:thermometer-simple-duotone',
+  },
+  {
+    href: '/documentation/table',
+    title: 'Tables',
+    subtitle: 'All table props',
+    icon: 'ph:table-duotone',
+  },
+  {
+    href: '/documentation/pagination',
+    title: 'Pagination',
+    subtitle: 'All pagination props',
+    icon: 'ph:subtract-square-duotone',
+  },
+  {
+    href: '/documentation/tabs',
+    title: 'Tabs',
+    subtitle: 'All tabs props',
+    icon: 'ph:square-half-duotone',
+  },
+  {
+    href: '/documentation/tag',
+    title: 'Tags',
+    subtitle: 'All tag props',
+    icon: 'ph:tag-duotone',
+  },
+  {
+    href: '/documentation/toggle-box',
+    title: 'Toggle boxes',
+    subtitle: 'All toggle box props',
+    icon: 'ph:selection-all-duotone',
+  },
+  {
+    href: '/documentation/popover',
+    title: 'Popovers',
+    subtitle: 'All popover props',
+    icon: 'ph:selection-plus-duotone',
+  },
+  {
+    href: '/documentation/tooltip',
+    title: 'Tooltips',
+    subtitle: 'All tooltip props',
+    icon: 'ph:chat-centered-duotone',
+  },
+];
+
+export const form = [
+  {
+    href: '/documentation/combobox',
+    title: 'Comboboxes',
+    subtitle: 'All combobox props',
+    icon: 'ph:magnifying-glass-duotone',
+  },
+  {
+    href: '/documentation/input',
+    title: 'Inputs',
+    subtitle: 'All input props',
+    icon: 'ph:keyboard-duotone',
+  },
+  {
+    href: '/documentation/select',
+    title: 'Selects',
+    subtitle: 'All select props',
+    icon: 'ph:hand-pointing-duotone',
+  },
+  {
+    href: '/documentation/listbox',
+    title: 'Listboxes',
+    subtitle: 'All listbox props',
+    icon: 'ph:square-half-bottom-duotone',
+  },
+  {
+    href: '/documentation/textarea',
+    title: 'Textareas',
+    subtitle: 'All textarea props',
+    icon: 'ph:cursor-duotone',
+  },
+  {
+    href: '/documentation/datepicker',
+    title: 'Datepickers',
+    subtitle: 'All datepicker props',
+    icon: 'ph:calendar-duotone',
+  },
+  {
+    href: '/documentation/checkbox',
+    title: 'Checkboxes',
+    subtitle: 'All checkbox props',
+    icon: 'ph:check-duotone',
+  },
+  {
+    href: '/documentation/radio',
+    title: 'Radio buttons',
+    subtitle: 'All radio props',
+    icon: 'ph:radio-button-duotone',
+  },
+  {
+    href: '/documentation/toggle-switch',
+    title: 'Switches',
+    subtitle: 'All switch props',
+    icon: 'ph:toggle-left-duotone',
+  },
+  {
+    href: '/documentation/toggle-switch-advanced',
+    title: 'Adv. switches',
+    subtitle: 'All advanced switch props',
+    icon: 'ph:yin-yang-duotone',
+  },
+  {
+    href: '/documentation/input-file',
+    title: 'File inputs',
+    subtitle: 'All file inputs props',
+    icon: 'ph:cloud-arrow-up-duotone',
+  },
+];
+
+export const addon = [
+  {
+    href: '/documentation/range-slider',
+    title: 'React Slider',
+    subtitle: 'All range slider props',
+    icon: 'ph:git-commit-duotone',
+  },
+  {
+    href: '/documentation/lightbox',
+    title: 'React lightbox',
+    subtitle: 'All lightbox props',
+    icon: 'ph:image-duotone',
+  },
+  {
+    href: '/documentation/toast',
+    title: 'React Hot Toast',
+    subtitle: 'All toast props',
+    icon: 'ph:align-center-horizontal-simple-duotone',
+  },
+  {
+    href: '/documentation/marquee',
+    title: 'React marquee',
+    subtitle: 'All marquee props',
+    icon: 'ph:circles-three-plus-duotone',
+  },
+  {
+    href: '/documentation/player',
+    title: 'React player',
+    subtitle: 'All player props',
+    icon: 'ph:video-duotone',
+  },
+  {
+    href: '/documentation/swiper',
+    title: 'React swiper',
+    subtitle: 'All swiper props',
+    icon: 'ph:square-half-duotone',
+  },
+  {
+    href: '/documentation/icons',
+    title: 'React Iconify',
+    subtitle: 'All Iconify props',
+    icon: 'ph:lightbulb-duotone',
+  },
+];

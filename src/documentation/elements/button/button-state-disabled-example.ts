@@ -1,0 +1,8 @@
+const example = `
+<Button variant="solid" shape="smooth" color="default" disabled>Button</Button>
+<Button variant="solid" shape="smooth" color="primary" disabled>Button</Button>
+<Button variant="pastel" shape="smooth" color="primary" disabled>Button</Button>
+<Button variant="outlined" shape="smooth" color="primary" disabled>Button</Button>
+`;
+
+export default example;

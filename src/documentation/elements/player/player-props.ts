@@ -1,0 +1,60 @@
+const props = [
+  {
+    name: 'url',
+    description: 'Determines the url to fecth the video from.',
+    type: 'string | string[] | MediaStream',
+    values: ['string | string[] | MediaStream'],
+    default: 'undefined',
+    required: true,
+  },
+  {
+    name: 'playing',
+    description: 'Set to true or false to pause or play the media.',
+    type: 'boolean',
+    values: ['boolean'],
+    default: 'false',
+    required: false,
+  },
+  {
+    name: 'loop',
+    description: 'Set to true or false to loop play the media.',
+    type: 'boolean',
+    values: ['boolean'],
+    default: 'false',
+    required: false,
+  },
+  {
+    name: 'controls',
+    description: 'Set to true or false to hide / show media controls.',
+    type: 'boolean',
+    values: ['boolean'],
+    default: 'false',
+    required: false,
+  },
+  {
+    name: 'light',
+    description: 'Set to true or false to enable a lazy loaded external video.',
+    type: 'boolean',
+    values: ['boolean'],
+    default: 'false',
+    required: false,
+  },
+  {
+    name: 'styles',
+    description: 'Add inline styles to the player root element.',
+    type: 'object',
+    values: ['object'],
+    default: 'undefined',
+    required: false,
+  },
+  {
+    name: 'playsinline',
+    description: 'Applies the playsinline attribute where supported.',
+    type: 'boolean',
+    values: ['boolean'],
+    default: 'false',
+    required: false,
+  },
+];
+
+export default props;

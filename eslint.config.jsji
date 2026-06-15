@@ -1,0 +1,27 @@
+module.exports = {
+  extends: [
+    "eslint:recommended",
+    "plugin:@typescript-eslint/recommended",  // Para TypeScript
+    "plugin:react/recommended",              // Para React
+  ],
+  parser: '@typescript-eslint/parser',        // Usado para analisar código TypeScript
+  parserOptions: {
+    ecmaVersion: 2020,                       // Usar ES6/2020
+    sourceType: 'module',                    // Permitir imports e exports
+    ecmaFeatures: {
+      jsx: true,                             // Habilitar JSX
+    },
+  },
+  plugins: [
+    "react",                                  // Plugin para React
+    "@typescript-eslint",                     // Plugin para TypeScript
+  ],
+  rules: {
+    // Suas regras personalizadas, se necessário
+  },
+  settings: {
+    react: {
+      version: "detect",  // Detecta a versão do React automaticamente
+    },
+  },
+};

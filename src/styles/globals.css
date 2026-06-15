@@ -1,0 +1,12 @@
+@import './addons/base.css';
+@import './addons/loader.css';
+@import './addons/apexcharts.css';
+@import './addons/tooltip.css';
+@import './addons/editor.css';
+@import './addons/gridlines.css';
+@import './addons/playbars.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+

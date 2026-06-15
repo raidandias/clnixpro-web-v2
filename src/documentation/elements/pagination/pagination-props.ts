@@ -1,0 +1,60 @@
+const props = [
+  {
+    name: 'totalCount',
+    description: 'Determines the total count of the data received.',
+    type: 'number',
+    values: ['number'],
+    default: 'undefined',
+    required: true,
+  },
+  {
+    name: 'currentPage',
+    description: 'Determines the currently selected page.',
+    type: 'number',
+    values: ['number'],
+    default: 'undefined',
+    required: true,
+  },
+  {
+    name: 'pageSize',
+    description: 'Determines the number of items to display per page.',
+    type: 'number',
+    values: ['number'],
+    default: 'undefined',
+    required: true,
+  },
+  {
+    name: 'siblingCount',
+    description: 'Determines the sibling count.',
+    type: 'number',
+    values: ['number'],
+    default: '1',
+    required: false,
+  },
+  {
+    name: 'buttonSize',
+    description: 'Determines the pagination buttons size.',
+    type: 'number',
+    values: ['sm', 'md', 'lg'],
+    default: 'md',
+    required: false,
+  },
+  {
+    name: 'buttonShape',
+    description: 'Determines the pagination buttons shape.',
+    type: 'number',
+    values: ['straight', 'rounded', 'smooth', 'curved', 'full'],
+    default: 'smooth',
+    required: false,
+  },
+  {
+    name: 'onPageChange',
+    description: 'Handler that receives a function to execute on page change.',
+    type: '(page: number) => void',
+    values: ['number'],
+    default: 'undefined',
+    required: true,
+  },
+];
+
+export default props;

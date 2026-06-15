@@ -1,0 +1,32 @@
+import React from 'react';
+import IconBox from '@/components/elements/base/iconbox/IconBox';
+
+const IconBoxVariantsDocs = () => {
+  return (
+    <div className="flex flex-wrap gap-2">
+      <IconBox
+        variant="solid"
+        color="primary"
+        size="md"
+        shape="full"
+        icon="ph:robot-duotone"
+      />
+      <IconBox
+        variant="pastel"
+        color="primary"
+        size="md"
+        shape="full"
+        icon="ph:storefront-duotone"
+      />
+      <IconBox
+        variant="outlined"
+        color="primary"
+        size="md"
+        shape="full"
+        icon="ph:globe-hemisphere-west-duotone"
+      />
+    </div>
+  );
+};
+
+export default IconBoxVariantsDocs;

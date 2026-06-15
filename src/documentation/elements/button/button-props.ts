@@ -1,0 +1,72 @@
+const props = [
+  {
+    name: 'shape',
+    description: 'Determines the shape (radius) of the button.',
+    type: 'string',
+    values: ['straight', 'rounded', 'smooth', 'curved', 'full'],
+    default: 'smooth',
+    required: false,
+  },
+  {
+    name: 'size',
+    description: 'Determines the size and padding of the button.',
+    type: 'string',
+    values: ['sm', 'md', 'lg'],
+    default: 'md',
+    required: false,
+  },
+  {
+    name: 'variant',
+    description: 'Determines the variant (color style) of the button.',
+    type: 'string',
+    values: ['solid', 'pastel', 'outlined'],
+    default: 'solid',
+    required: false,
+  },
+  {
+    name: 'color',
+    description: 'Determines the color applied to the button.',
+    type: 'string',
+    values: [
+      'default',
+      'contrast',
+      'muted',
+      'primary',
+      'info',
+      'success',
+      'warning',
+      'danger',
+    ],
+    default: 'default',
+    required: false,
+  },
+  {
+    name: 'shadow',
+    description:
+      'Determines if the button should have a colored shadow on hover.',
+    type: 'string',
+    values: [
+      'none',
+      'default',
+      'contrast',
+      'muted',
+      'primary',
+      'info',
+      'success',
+      'warning',
+      'danger',
+    ],
+    default: 'none',
+    required: false,
+  },
+  {
+    name: 'loading',
+    description: 'Puts the button into a loading state.',
+    type: 'boolean',
+    values: ['boolean'],
+    default: 'false',
+    required: false,
+  },
+];
+
+export default props;

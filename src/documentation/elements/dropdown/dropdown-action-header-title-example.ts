@@ -1,0 +1,26 @@
+const example = `
+<DropdownAction title="Actions">
+  <ActionItem
+    icon="ph:arrow-arc-left-duotone"
+    text="Forward"
+    subtext="Forward this message"
+  />
+  <ActionItem
+    icon="ph:arrow-bend-left-down-duotone"
+    text="Transfer"
+    subtext="Transfer this message"
+  />
+  <ActionItem
+    icon="ph:bookmark-simple-duotone"
+    text="Bookmark"
+    subtext="Bookmark this message"
+  />
+  <ActionItem
+    icon="ph:trash-duotone"
+    text="Delete"
+    subtext="Remove this message"
+  />
+</DropdownAction>
+`;
+
+export default example;

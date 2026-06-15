@@ -1,0 +1,190 @@
+import { useEffect, useCallback, useState } from 'react';
+import { useForm, FormProvider } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useRouter } from 'next/router';
+import { useItemCatalogProduct } from '@/hooks/useItemCatalogProduct';
+import { itemProductSchema } from './validation/itemProductSchema';
+import ItemProductInput from './input/itemProductInput';
+import type { CreateItemCatalogProductInputBodyDto, UpdateItemCatalogProductInputBodyDto } from '@/sdk/health-items/api';
+import { formatToCurrency, formatCurrencyFloat } from '@/utils/currency';
+import { formatDate } from '@/utils/date';
+import { notifyError, notifySuccess } from '@/utils/notify';
+import Modal from '@/components/elements/base/modal/Modal';
+import Card from '@/components/elements/base/card/Card';
+import Button from '@/components/elements/base/button/Button';
+import IconButton from '@/components/elements/base/button-icon/IconButton';
+import { Icon } from '@iconify/react';
+import ItemHealthInsuranceForm from '../../insurance/form/itemHealthInsuranceForm';
+
+export interface ItemProductFormProps {
+  id?: string;
+  onSuccess?: () => void;
+  onDataReceived?: (data: any) => void;
+  defaultValues?: Partial<FormData>;
+}
+
+interface FormData {
+  name: string;
+  title: string;
+  description: string;
+  price: string;
+  costPrice: string;
+  manufacturer: string;
+  expiryAt: string;
+}
+
+const ItemProductForm = ({ id, onSuccess, onDataReceived, defaultValues }: ItemProductFormProps) => {
+  const router = useRouter();
+  const { product, loading, error, findOne, create, update } = useItemCatalogProduct();
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const methods = useForm<FormData>({
+    resolver: yupResolver(itemProductSchema),
+    mode: 'onChange',
+    defaultValues: {
+      name: '',
+      title: '',
+      description: '',
+      manufacturer: '',
+      price: '',
+      costPrice: '',
+      expiryAt: '',
+      ...defaultValues
+    }
+  });
+
+  const { reset, handleSubmit, formState } = methods;
+
+  useEffect(() => {
+    if (id) {
+      findOne(id);
+    }
+  }, [id, findOne]);
+
+  useEffect(() => {
+    if (product && !formState.isDirty) {
+      if (onDataReceived) {
+        onDataReceived(product);
+      }
+
+      const formattedDate = product.expiryAt ? formatDate(new Date(product.expiryAt), 'dd/mm/yyyy') : '';
+
+      reset({
+        name: product.name,
+        title: product.title,
+        description: product.description || '',
+        manufacturer: product.manufacturer,
+        price: formatToCurrency(Number(product.price), 'BRL'),
+        costPrice: formatToCurrency(Number(product.costPrice), 'BRL'),
+        expiryAt: formattedDate
+      });
+    }
+  }, [product, formState.isDirty, reset, onDataReceived]);
+
+  const onSubmit = useCallback(async (data: FormData) => {
+    try {
+      const formattedData = {
+        ...data,
+        price: formatCurrencyFloat(data.price),
+        costPrice: formatCurrencyFloat(data.costPrice),
+        expiryAt: formatDate(data.expiryAt, 'yyyy-mm-dd')
+      };
+
+      let result;
+      if (id) {
+        result = await update(id, formattedData as UpdateItemCatalogProductInputBodyDto);
+      } else {
+        result = await create(formattedData as CreateItemCatalogProductInputBodyDto);
+        // Redireciona para a página de edição e abre o modal de convênio
+        router.push(`/health-items/product/save?id=${result.id}`);
+        setIsModalOpen(true);
+      }
+
+      notifySuccess('Produto salvo com sucesso!');
+
+      if (onSuccess) {
+        onSuccess();
+      }
+    } catch (error: any) {
+      notifyError(error?.message || 'Erro ao salvar produto');
+    }
+  }, [id, create, update, onSuccess, router]);
+
+  return (
+    <FormProvider {...methods}>
+      <form onSubmit={handleSubmit(onSubmit)} className="mx-auto w-full">
+        <div className="rounded-2xl border border-transparent md:border-muted-200 md:p-4 md:dark:border-muted-800">
+          <Card color="contrast">
+            <div className="flex items-center justify-between border-b border-muted-200 px-6 py-4 dark:border-muted-800 md:px-8">
+              <div>
+                <h2 className="font-sans text-base font-normal leading-tight text-muted-800 dark:text-muted-100">
+                  {id ? 'Editar Produto' : 'Novo Produto'}
+                </h2>
+                <p className="text-sm text-muted-400">
+                  {id ? 'Atualize as informações do produto' : 'Cadastre um novo produto'}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <IconButton type="button" size="sm" onClick={() => setIsModalOpen(true)}>
+                  <Icon icon="mingcute:classify-2-fill" className="h-4 w-4" />
+                </IconButton>
+              </div>
+            </div>
+
+            <div className="p-6 md:p-8">
+              <ItemProductInput />
+            </div>
+
+            <div className="flex items-center justify-end gap-2 border-t border-muted-200 px-6 py-4 dark:border-muted-800 md:px-8">
+              <Button type="submit" loading={loading}>
+                {id ? 'Atualizar' : 'Cadastrar'}
+              </Button>
+            </div>
+          </Card>
+        </div>
+      </form>
+
+      <Modal
+        open={isModalOpen}
+        onBackdropClick={() => setIsModalOpen(false)}
+        size='2xl'
+      >
+        <Card shape="smooth">
+          <div className="flex items-center justify-between p-4 md:p-6">
+            <p className="font-sans text-lg font-medium text-muted-900 dark:text-white">
+              Adicionar Convênios
+            </p>
+            <IconButton
+              size="md"
+              shape="full"
+              onClick={() => {
+                setIsModalOpen(false);
+              }}
+            >
+              <Icon icon="lucide:x" className="h-4 w-4" />
+            </IconButton>
+          </div>
+          <ItemHealthInsuranceForm
+            itemCatalogId={product?.id}
+            itemId={product?.itemId}
+          />
+          <div className="p-4 md:p-6 ">
+            <div className="flex w-full justify-end gap-2">
+              <Button
+                shape="smooth"
+                onClick={() => {
+                  setIsModalOpen(false);
+                }}
+                color={'danger'}
+              >
+                Fechar
+              </Button>
+            </div>
+          </div>
+        </Card>
+      </Modal>
+    </FormProvider>
+  );
+};
+
+export default ItemProductForm;

@@ -1,0 +1,10 @@
+export const DASHBOARD = 'dashboard';
+export const ACCOUNTING = 'accounting';
+export const BUSINESS = 'business';
+export const MISC = 'misc';
+export const DOCUMENTATION = 'documentation';
+export const HEALTH_INSURANCE = 'health_insurances';
+export const HEALTH_ITEMS = 'health_items';
+export const PROFESSIONAL = 'professional';
+export const PATIENT = 'patient';
+export const SCHEDULE = 'schedule';

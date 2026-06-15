@@ -1,0 +1,103 @@
+const props = [
+  {
+    name: 'selected',
+    description: 'Determines the selected state of the combobox.',
+    type: 'object',
+    values: ['object'],
+    default: 'undefined',
+    required: true,
+  },
+  {
+    name: 'setSelected',
+    description: 'A function that updates the selected value of the combobox.',
+    type: 'function',
+    values: ['function'],
+    default: 'undefined',
+    required: true,
+  },
+  {
+    name: 'label',
+    description: 'Determines the text inside the combobox label.',
+    type: 'string',
+    values: ['string that describes the purpose of the combobox'],
+    default: 'undefined',
+    required: false,
+  },
+  {
+    name: 'shape',
+    description:
+      'Determines the shape (radius) of the combobox and the picker dropdown.',
+    type: 'string',
+    values: ['straight', 'rounded', 'smooth', 'curved', 'full'],
+    default: 'smooth',
+    required: false,
+  },
+  {
+    name: 'size',
+    description: 'Determines the size and padding of the combobox.',
+    type: 'string',
+    values: ['sm', 'md', 'lg'],
+    default: 'md',
+    required: false,
+  },
+  {
+    name: 'color',
+    description: 'Determines the color applied to the combobox.',
+    type: 'string',
+    values: ['default', 'contrast', 'muted', 'mutedContrast'],
+    default: 'default',
+    required: false,
+  },
+  {
+    name: 'error',
+    description:
+      'Determines the text inside the error text. Hides it if the value is undefined.',
+    type: 'string',
+    values: ['string that describes the combobox error'],
+    default: 'undefined',
+    required: false,
+  },
+  {
+    name: 'loading',
+    description: 'Puts the combobox into a loading state.',
+    type: 'boolean',
+    values: ['boolean'],
+    default: 'false',
+    required: false,
+  },
+  {
+    name: 'items',
+    description: 'Determines the item data to generate combobox options.',
+    type: 'array',
+    values: ['array'],
+    default: 'undefined',
+    required: false,
+  },
+  {
+    name: 'item.name',
+    description:
+      'Determines the name of the item, which is the main and required key.',
+    type: 'string',
+    values: ['string'],
+    default: 'undefined',
+    required: false,
+  },
+  {
+    name: 'item.icon',
+    description: 'Determines if the item has an icon.',
+    type: 'string | IconifyIcon',
+    values: ['string'],
+    default: 'undefined',
+    required: false,
+  },
+  {
+    name: 'item.image',
+    description: 'Determines if the item has an image.',
+    type: 'string',
+    values: ['string that describes the image url'],
+    default: 'undefined',
+    required: false,
+  },
+];
+
+export default props;

@@ -1,0 +1,77 @@
+const props = [
+  {
+    name: 'shape',
+    description: 'Determines the shape (radius) of the tabs.',
+    type: 'string',
+    values: ['straight', 'rounded', 'smooth', 'curved', 'full'],
+    default: 'smooth',
+    required: false,
+  },
+  {
+    name: 'categories',
+    description: 'Determines the item data to generate tabs options.',
+    type: 'object',
+    values: ['object'],
+    default: 'undefined',
+    required: true,
+  },
+  {
+    name: 'category.items',
+    description:
+      'Determines the items data to generate inside a given category.',
+    type: 'array',
+    values: ['array'],
+    default: 'undefined',
+    required: true,
+  },
+  {
+    name: 'category.items.item.id',
+    description: 'Determines the id of the item.',
+    type: 'string',
+    values: ['string'],
+    default: 'undefined',
+    required: false,
+  },
+  {
+    name: 'category.items.item.title',
+    description: 'Determines the title of the item.',
+    type: 'string',
+    values: ['string'],
+    default: 'undefined',
+    required: false,
+  },
+  {
+    name: 'category.items.item.date',
+    description: 'Determines the date of the item.',
+    type: 'string',
+    values: ['string'],
+    default: 'undefined',
+    required: false,
+  },
+  {
+    name: 'category.items.item.commentCount',
+    description: 'Determines if the item has any comments.',
+    type: 'number',
+    values: ['number of posted vomments'],
+    default: 'undefined',
+    required: false,
+  },
+  {
+    name: 'category.items.item.shareCount',
+    description: 'Determines if the item has any shares.',
+    type: 'number',
+    values: ['number of posted vomments'],
+    default: 'undefined',
+    required: false,
+  },
+  {
+    name: 'category.items.item.href',
+    description: 'Determines the target url of the item.',
+    type: 'string',
+    values: ['string'],
+    default: 'undefined',
+    required: false,
+  },
+];
+
+export default props;

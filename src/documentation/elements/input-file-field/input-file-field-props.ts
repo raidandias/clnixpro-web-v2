@@ -1,0 +1,60 @@
+const props = [
+  {
+    name: 'id',
+    description: 'Determines the id of the file input.',
+    type: 'string',
+    values: ['string'],
+    default: 'undefined',
+    required: true,
+  },
+  {
+    name: 'value',
+    description: 'Determines the value of the file input.',
+    type: 'string',
+    values: ['string'],
+    default: 'undefined',
+    required: false,
+  },
+  {
+    name: 'acceptedFileTypes',
+    acceptedFileTypes: 'Describes the file extensions allowed to be uploaded.',
+    type: 'string[] | null',
+    values: ['string[] | null'],
+    default: 'null',
+    required: false,
+  },
+  {
+    name: 'maxFileSize',
+    description: 'Determines the maximum file size allowed for upload.',
+    type: 'number',
+    values: ['number'],
+    default: '5',
+    required: false,
+  },
+  {
+    name: 'label',
+    description: 'Determines the text of the primary input label.',
+    type: 'string',
+    values: ['string used to declare maxFileSize'],
+    default: 'undefined',
+    required: false,
+  },
+  {
+    name: 'shape',
+    description: 'Determines the shape (radius) of the file input elements.',
+    type: 'string',
+    values: ['straight', 'rounded', 'smooth', 'curved'],
+    default: 'smooth',
+    required: false,
+  },
+  {
+    name: 'color',
+    description: 'Determines the color applied to the file input.',
+    type: 'string',
+    values: ['default', 'contrast', 'muted', 'mutedContrast'],
+    default: 'default',
+    required: false,
+  },
+];
+
+export default props;

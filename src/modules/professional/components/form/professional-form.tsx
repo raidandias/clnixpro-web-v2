@@ -6,10 +6,13 @@ import type {
 import { useEffect, useState } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useRouter } from 'next/router';
+import { Icon } from '@iconify/react';
 
 import Card from '@/components/elements/base/card/Card';
 import Button from '@/components/elements/base/button/Button';
+import IconButton from '@/components/elements/base/button-icon/IconButton';
+import Modal from '@/components/elements/base/modal/Modal';
+import { FormSkeleton } from '@/components/elements/base/skeleton';
 
 import { formatDate } from '@/utils/date';
 import { notifyError, notifySuccess } from '@/utils/notify';
@@ -17,28 +20,33 @@ import { notifyError, notifySuccess } from '@/utils/notify';
 import ProfessionalInput from './input/professional-input';
 import { professionalSchema } from '../../professional.schema';
 import { useProfessional } from '../../use-professional.hook';
-import Modal from '@/components/elements/base/modal/Modal';
-import IconButton from '@/components/elements/base/button-icon/IconButton';
-import { Icon } from '@iconify/react';
 import ProfessionalItemForm from '@/modules/professional-item/components/form/professional-item.form';
 
 interface ProfessionalFormProps {
+  /** Quando informado, o formulário entra em modo de edição. */
   id?: string;
+  /** Chamado após salvar com sucesso (criação ou edição). */
   onSuccess?: () => void;
+  /** Chamado ao cancelar/fechar o formulário (sem navegação). */
+  onClose?: () => void;
+  /** Recebe o registro carregado em modo de edição. */
   onDataReceived?: (data: any) => void;
 }
 
 export default function ProfessionalForm({
   id,
   onSuccess,
+  onClose,
   onDataReceived,
 }: ProfessionalFormProps) {
-  const router = useRouter();
   const { create, update, findById } = useProfessional();
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const isEdit = !!id;
+  const [isItemsModalOpen, setIsItemsModalOpen] = useState(false);
+  const [loadingRecord, setLoadingRecord] = useState(isEdit);
 
   const methods = useForm({
     resolver: yupResolver(professionalSchema),
+    context: { isEdit },
     mode: 'onChange',
     defaultValues: {
       name: '',
@@ -60,11 +68,18 @@ export default function ProfessionalForm({
   } = methods;
 
   useEffect(() => {
-    async function loadProfessional() {
-      if (!id) return;
+    let active = true;
 
+    async function loadProfessional() {
+      if (!id) {
+        setLoadingRecord(false);
+        return;
+      }
+
+      setLoadingRecord(true);
       try {
         const professional = await findById(id);
+        if (!active) return;
         if (professional) {
           const formData = {
             name: professional.user.name,
@@ -80,17 +95,22 @@ export default function ProfessionalForm({
             phoneNumber: professional.user.phoneNumber || '',
           };
           reset(formData);
-          if (onDataReceived) {
-            onDataReceived(professional);
-          }
+          onDataReceived?.(professional);
         }
       } catch (error) {
         console.error('Error loading professional:', error);
         notifyError('Erro ao carregar profissional');
+      } finally {
+        if (active) setLoadingRecord(false);
       }
     }
 
     loadProfessional();
+
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   const onSubmit = async (data: any) => {
@@ -106,8 +126,6 @@ export default function ProfessionalForm({
         };
         await update(id, input);
         notifySuccess('Profissional atualizado com sucesso!');
-        onSuccess?.();
-        router.back();
       } else {
         const input: CreateProfessionalWithUserInputBodyDto = {
           name: data.name,
@@ -122,9 +140,8 @@ export default function ProfessionalForm({
         };
         await create(input);
         notifySuccess('Profissional criado com sucesso!');
-        onSuccess?.();
-        router.back();
       }
+      onSuccess?.();
     } catch (error: any) {
       notifyError(error?.error?.message || 'Erro ao salvar profissional');
     }
@@ -132,34 +149,60 @@ export default function ProfessionalForm({
 
   return (
     <FormProvider {...methods}>
-      <form onSubmit={handleSubmit(onSubmit)} className="mx-auto w-full">
-        <div className="rounded-2xl border border-transparent md:border-muted-200 md:p-4 md:dark:border-muted-800">
-          <Card color="contrast">
+      <Card color="contrast" shape="curved" className="overflow-hidden">
+        {/* Header */}
+        <div className="flex items-center justify-between gap-3 border-b border-muted-200 px-6 py-4 dark:border-muted-800">
+          <div className="min-w-0">
+            <h2 className="font-sans text-base font-medium leading-tight text-muted-800 dark:text-muted-100">
+              {isEdit ? 'Editar Profissional' : 'Novo Profissional'}
+            </h2>
+            <p className="truncate text-sm text-muted-400">
+              {isEdit
+                ? 'Atualize as informações do profissional'
+                : 'Cadastre um novo profissional de saúde'}
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            {isEdit && (
+              <IconButton
+                type="button"
+                size="sm"
+                shape="full"
+                title="Gerenciar procedimentos vinculados"
+                onClick={() => setIsItemsModalOpen(true)}
+              >
+                <Icon icon="mingcute:classify-2-fill" className="h-4 w-4" />
+              </IconButton>
+            )}
+            {onClose && (
+              <IconButton
+                type="button"
+                size="sm"
+                shape="full"
+                title="Fechar"
+                onClick={onClose}
+              >
+                <Icon icon="lucide:x" className="h-4 w-4" />
+              </IconButton>
+            )}
+          </div>
+        </div>
 
-            <div className="flex items-center justify-between border-b border-muted-200 px-6 py-4 dark:border-muted-800 md:px-8">
-              <div>
-                <h2 className="font-sans text-base font-normal leading-tight text-muted-800 dark:text-muted-100">
-                  {id ? 'Editar Procedimento' : 'Novo Procedimento'}
-                </h2>
-                <p className="text-sm text-muted-400">
-                  {id ? 'Atualize as informações do procedimento' : 'Cadastre um novo procedimento'}
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <IconButton type="button" size="sm" onClick={() => setIsModalOpen(true)}>
-                  <Icon icon="mingcute:classify-2-fill" className="h-4 w-4" />
-                </IconButton>
-              </div>
-            </div>
-
+        {/* Body */}
+        {loadingRecord ? (
+          <div className="p-6">
+            <FormSkeleton fields={5} className="!border-0 !bg-transparent !p-0 dark:!bg-transparent" />
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit(onSubmit)}>
             <div className="p-6">
-              <ProfessionalInput />
+              <ProfessionalInput isEdit={isEdit} />
             </div>
             <div className="border-t border-muted-200 p-6 dark:border-muted-800">
               <div className="flex items-center justify-end gap-x-2">
                 <Button
                   type="button"
-                  onClick={() => router.back()}
+                  onClick={() => onClose?.()}
                   color="muted"
                   className="h-10"
                   disabled={isSubmitting}
@@ -172,47 +215,40 @@ export default function ProfessionalForm({
                   className="h-10"
                   disabled={isSubmitting}
                 >
-                  {id ? 'Atualizar' : 'Criar'} Profissional
+                  {isEdit ? 'Atualizar' : 'Criar'} Profissional
                 </Button>
               </div>
             </div>
-          </Card>
-        </div>
-      </form>
+          </form>
+        )}
+      </Card>
 
+      {/* Modal de procedimentos vinculados (apenas em edição) */}
       <Modal
-        open={isModalOpen}
-        onBackdropClick={() => setIsModalOpen(false)}
-        size='2xl'
+        open={isItemsModalOpen}
+        onBackdropClick={() => setIsItemsModalOpen(false)}
+        size="2xl"
       >
         <Card shape="smooth">
           <div className="flex items-center justify-between p-4 md:p-6">
             <p className="font-sans text-lg font-medium text-muted-900 dark:text-white">
-              Adicionar Procedimentos
+              Procedimentos vinculados
             </p>
             <IconButton
               size="md"
               shape="full"
-              onClick={() => {
-                setIsModalOpen(false);
-              }}
+              onClick={() => setIsItemsModalOpen(false)}
             >
               <Icon icon="lucide:x" className="h-4 w-4" />
             </IconButton>
           </div>
-          {id && (
-            <ProfessionalItemForm
-              professionalId={id}
-            />
-          )}
-          <div className="p-4 md:p-6 ">
+          {id && <ProfessionalItemForm professionalId={id} />}
+          <div className="p-4 md:p-6">
             <div className="flex w-full justify-end gap-2">
               <Button
                 shape="smooth"
-                onClick={() => {
-                  setIsModalOpen(false);
-                }}
-                color={'danger'}
+                onClick={() => setIsItemsModalOpen(false)}
+                color="danger"
               >
                 Fechar
               </Button>
@@ -220,12 +256,6 @@ export default function ProfessionalForm({
           </div>
         </Card>
       </Modal>
-
-
-    </FormProvider >
+    </FormProvider>
   );
 }
-
-
-
-{/*  */ }

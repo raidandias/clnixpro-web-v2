@@ -1,20 +1,23 @@
 import React, { useState } from 'react';
+import { Icon } from '@iconify/react';
 
 import Avatar from '@/components/elements/base/avatar/Avatar';
-import Card from '@/components/elements/base/card/Card';
 import Button from '@/components/elements/base/button/Button';
 import type { FindOneHealthInsuranceOutputDto } from '@/sdk/health-insurances';
 import { formatDate } from '@/utils/date';
 import { formatInputAsCurrency } from '@/utils/currency';
 import { fileAPI } from '@/sdk/api';
 import downloadDocument from '@/utils/downloadDocument';
-import ButtonLink from '@/components/elements/base/button-link/ButtonLink';
 
 type HealthInsuranceListProps = {
   datas: FindOneHealthInsuranceOutputDto[];
+  onEdit: (id: string) => void;
 };
 
-const HealthInsuranceList: React.FC<HealthInsuranceListProps> = ({ datas }) => {
+const HealthInsuranceList: React.FC<HealthInsuranceListProps> = ({
+  datas,
+  onEdit,
+}) => {
   const [loadingFileId, setLoadingFileId] = useState<string | null>(null);
 
   const searchFile = async (path: string) => {
@@ -30,63 +33,110 @@ const HealthInsuranceList: React.FC<HealthInsuranceListProps> = ({ datas }) => {
     }
   };
 
-  const handleSetDocument = async (pathDocument: string, id: string, name?: string) => {
+  const handleSetDocument = async (
+    pathDocument: string,
+    id: string,
+    name?: string,
+  ) => {
     setLoadingFileId(id);
-    const fileBlob = await searchFile(pathDocument);
-    setLoadingFileId(null)
-    return downloadDocument(fileBlob, name)
-  }
+    try {
+      const fileBlob = await searchFile(pathDocument);
+      return downloadDocument(fileBlob, name);
+    } finally {
+      setLoadingFileId(null);
+    }
+  };
 
   return (
-    <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-1 lg:gap-5">
-      {datas?.map((data, index) => (
-        <Card
-          key={index}
-          shape="smooth"
-          color="contrast"
-          className="flex flex-col items-center p-6 lg:flex-row"
-        >
-          <div className="flex w-full flex-col items-center justify-center gap-4 lg:w-auto lg:flex-row lg:justify-start">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full border border-muted-200 bg-white dark:border-muted-700 dark:bg-muted-800">
-              <Avatar
-                size="md"
-                shape="straight"
-                mask="blob"
-                src={data.pathLogo}
-                alt={data.name}
-              />
-            </div>
-            <div className="text-center lg:text-start">
-              <h4 className="font-sans text-base font-medium leading-tight text-muted-800 dark:text-muted-100">
-                {data.name}
-              </h4>
-              <p className="font-sans text-xs text-muted-400">
-                Aniversário {formatDate(data.dateOfBirthday, 'dd/mm/yyyy')} | Atualização {formatDate(data.updatedAt, 'dd/mm/yyyy')}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-col items-center lg:ms-auto lg:flex-row">
-            <div className="my-4 text-center lg:my-0 lg:me-8 lg:text-start">
-              <span className="block text-xs uppercase leading-snug text-muted-400">
-                Valor da renovação
-              </span>
-              <span className="block whitespace-nowrap text-lg font-medium leading-snug text-muted-800 dark:text-muted-100">
-                {formatInputAsCurrency(data.costPrice.toString(), 'BRL')}
-              </span>
-            </div>
-            <ButtonLink href={`health-insurance/save?id=${data.id}`} className="!rounded-bs-none !min-w-[80px] !rounded-e-none">
-              Editar
-            </ButtonLink>
-            <div className="flex items-center">
-              <Button
-                className="!min-w-[80px] !rounded-s-none"
-                loading={loadingFileId === data.id}
-                onClick={() => handleSetDocument(data.pathDocument, data.id, data.name)}>Baixar contrato</Button>
-            </div>
-          </div>
-        </Card>
-      ))}
+    <div className="w-full overflow-x-auto">
+      <table className="w-full min-w-[640px] border-collapse">
+        <thead>
+          <tr className="border-b border-muted-200 text-left dark:border-muted-700">
+            <th className="px-4 py-3 font-sans text-xs font-medium uppercase tracking-wide text-muted-400">
+              Convênio
+            </th>
+            <th className="px-4 py-3 font-sans text-xs font-medium uppercase tracking-wide text-muted-400">
+              Renovação
+            </th>
+            <th className="px-4 py-3 font-sans text-xs font-medium uppercase tracking-wide text-muted-400">
+              Valor
+            </th>
+            <th className="px-4 py-3 font-sans text-xs font-medium uppercase tracking-wide text-muted-400">
+              Atualização
+            </th>
+            <th className="px-4 py-3 text-right font-sans text-xs font-medium uppercase tracking-wide text-muted-400">
+              Ações
+            </th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-muted-200 dark:divide-muted-700">
+          {datas?.map((data) => (
+            <tr
+              key={data.id}
+              className="transition-colors duration-200 hover:bg-muted-50 dark:hover:bg-muted-900/40"
+            >
+              <td className="px-4 py-3">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-muted-200 bg-white dark:border-muted-700 dark:bg-muted-800">
+                    <Avatar
+                      size="xxs"
+                      shape="straight"
+                      mask="blob"
+                      src={data.pathLogo}
+                      alt={data.name}
+                    />
+                  </div>
+                  <span className="font-sans text-sm font-medium text-muted-800 dark:text-muted-100">
+                    {data.name}
+                  </span>
+                </div>
+              </td>
+              <td className="px-4 py-3">
+                <span className="font-sans text-sm text-muted-500 dark:text-muted-400">
+                  {formatDate(data.dateOfBirthday, 'dd/mm/yyyy')}
+                </span>
+              </td>
+              <td className="px-4 py-3">
+                <span className="whitespace-nowrap font-sans text-sm font-medium text-muted-800 dark:text-muted-100">
+                  {formatInputAsCurrency(data.costPrice.toString(), 'BRL')}
+                </span>
+              </td>
+              <td className="px-4 py-3">
+                <span className="font-sans text-sm text-muted-500 dark:text-muted-400">
+                  {formatDate(data.updatedAt, 'dd/mm/yyyy')}
+                </span>
+              </td>
+              <td className="px-4 py-3">
+                <div className="flex items-center justify-end gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    color="muted"
+                    shape="smooth"
+                    onClick={() => onEdit(data.id)}
+                  >
+                    <Icon icon="lucide:pencil" className="h-3.5 w-3.5" />
+                    Editar
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    color="default"
+                    shape="smooth"
+                    loading={loadingFileId === data.id}
+                    onClick={() =>
+                      handleSetDocument(data.pathDocument, data.id, data.name)
+                    }
+                  >
+                    <Icon icon="lucide:download" className="h-3.5 w-3.5" />
+                    Contrato
+                  </Button>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 };

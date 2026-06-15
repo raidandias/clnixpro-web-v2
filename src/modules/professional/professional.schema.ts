@@ -8,15 +8,24 @@ export const professionalSchema = yup.object().shape({
     .trim()
     .email('Email inválido')
     .required('Email é obrigatório'),
+  // Em modo de edição a senha não é enviada ao back-end (o update aceita apenas
+  // `ocupation`), portanto o campo é opcional/omitido. Na criação ela é
+  // obrigatória. O modo é informado via `context.isEdit` no resolver.
   password: yup
     .string()
     .trim()
-    .required('Senha é obrigatória')
-    .min(8, 'A senha deve ter no mínimo 8 caracteres')
-    .matches(
-      /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9!@#$%^&*])/,
-      'A senha deve conter pelo menos uma letra maiúscula, uma minúscula e um número ou caractere especial',
-    ),
+    .when('$isEdit', {
+      is: true,
+      then: (schema) => schema.notRequired(),
+      otherwise: (schema) =>
+        schema
+          .required('Senha é obrigatória')
+          .min(8, 'A senha deve ter no mínimo 8 caracteres')
+          .matches(
+            /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9!@#$%^&*])/,
+            'A senha deve conter pelo menos uma letra maiúscula, uma minúscula e um número ou caractere especial',
+          ),
+    }),
   ocupation: yup.string().trim().required('Ocupação é obrigatória'),
   dateOfBirth: yup
     .string()

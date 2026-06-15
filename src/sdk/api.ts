@@ -14,6 +14,7 @@ import {
 } from './health-items';
 import { APIProfessionalApi, APIProfessionalItemsApi } from './professionals';
 import { APIPatientApi } from './health-patient';
+import { APIScheduleApi } from './schedule';
 import apiInterceptorInstance from './interceptor';
 const apiUrl = process.env.NEXT_PUBLIC_API_BASE_PATH;
 
@@ -107,6 +108,8 @@ const ProfessionalItemApi = new APIProfessionalItemsApi(
 
 const patientAPI = new APIPatientApi(undefined, apiUrl, apiInterceptorInstance);
 
+const scheduleAPI = new APIScheduleApi(undefined, apiUrl, apiInterceptorInstance);
+
 export {
   authAPI,
   signupAPI,
@@ -128,4 +131,5 @@ export {
   ProfessionalApi,
   ProfessionalItemApi,
   patientAPI,
+  scheduleAPI,
 };

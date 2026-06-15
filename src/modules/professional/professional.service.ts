@@ -52,4 +52,9 @@ export const ProfessionalService = {
     );
     return response.data;
   },
+
+  async remove(id: string) {
+    const response = await professionalAPI.professionalControllerDelete(id);
+    return response.data;
+  },
 };

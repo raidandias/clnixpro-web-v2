@@ -1,24 +1,24 @@
 import React, { useEffect, useState } from 'react';
-import { useRouter } from 'next/router';
 import { Icon } from '@iconify/react';
 
-import ButtonLink from '@/components/elements/base/button-link/ButtonLink';
 import Layout from '@/layouts/Default';
 import Card from '@/components/elements/base/card/Card';
+import Button from '@/components/elements/base/button/Button';
+import IconButton from '@/components/elements/base/button-icon/IconButton';
+import Modal from '@/components/elements/base/modal/Modal';
 import HeadCell from '@/components/elements/base/datatable/HeadCell';
-import DropdownAction from '@/components/elements/base/dropdown-action/DropdownAction';
-import ActionItem from '@/components/elements/base/dropdown-action/ActionItem';
 import {
   TableSkeleton,
   EmptyState,
   ErrorState,
 } from '@/components/elements/base/skeleton';
+import ProfessionalForm from '@/modules/professional/components/form/professional-form';
 import { useProfessional } from '@/modules/professional/use-professional.hook';
+import { notifyError, notifySuccess } from '@/utils/notify';
 import type { PageInfo } from '@/sdk/health-items';
 
 const HealthProfessionalListPage = () => {
-  const router = useRouter();
-  const { professionals, loading, error, findAll } = useProfessional();
+  const { professionals, loading, error, findAll, remove } = useProfessional();
 
   const initialPageInfo: PageInfo = {
     nextPage: { page: 0, url: null },
@@ -38,6 +38,20 @@ const HealthProfessionalListPage = () => {
     rule: 'asc',
   });
 
+  // Modal de criação/edição: `undefined` = fechado, `null` = criação,
+  // `string` = edição do registro com aquele id.
+  const [formTargetId, setFormTargetId] = useState<string | null | undefined>(
+    undefined,
+  );
+  const isFormOpen = formTargetId !== undefined;
+
+  // Modal de confirmação de exclusão.
+  const [deleteTarget, setDeleteTarget] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
   useEffect(() => {
     loadProfessionals();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -56,6 +70,30 @@ const HealthProfessionalListPage = () => {
       }
     } catch {
       // erro tratado via estado `error` do hook
+    }
+  };
+
+  const openCreate = () => setFormTargetId(null);
+  const openEdit = (id: string) => setFormTargetId(id);
+  const closeForm = () => setFormTargetId(undefined);
+
+  const handleFormSuccess = async () => {
+    closeForm();
+    await loadProfessionals();
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    try {
+      setDeleting(true);
+      await remove(deleteTarget.id);
+      notifySuccess('Profissional excluído com sucesso!');
+      setDeleteTarget(null);
+      await loadProfessionals();
+    } catch (err: any) {
+      notifyError(err?.error?.message || 'Erro ao excluir profissional');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -104,13 +142,16 @@ const HealthProfessionalListPage = () => {
             </p>
           </div>
           <div className="flex w-full items-center justify-end md:w-auto">
-            <ButtonLink
-              href="/health-professional/save"
+            <Button
+              type="button"
+              color="primary"
+              shape="smooth"
+              onClick={openCreate}
               className="flex items-center gap-2"
             >
               <Icon icon="lucide:plus" className="h-4 w-4" />
               <span>Novo Profissional</span>
-            </ButtonLink>
+            </Button>
           </div>
         </div>
 
@@ -133,7 +174,7 @@ const HealthProfessionalListPage = () => {
             title="Nenhum profissional cadastrado"
             description="Comece adicionando o primeiro profissional de saúde da sua clínica."
             actionLabel="Novo Profissional"
-            onAction={() => router.push('/health-professional/save')}
+            onAction={openCreate}
           />
         )}
 
@@ -209,15 +250,35 @@ const HealthProfessionalListPage = () => {
                             : '-'}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-end">
-                        <DropdownAction>
-                          <ActionItem
-                            icon="lucide:edit"
-                            text="Editar"
-                            subtext="Editar o profissional"
-                            href={`/health-professional/save?id=${professional.id}`}
-                          />
-                        </DropdownAction>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center justify-end gap-1">
+                          <IconButton
+                            type="button"
+                            size="sm"
+                            shape="full"
+                            title="Editar"
+                            aria-label="Editar profissional"
+                            onClick={() => openEdit(professional.id)}
+                          >
+                            <Icon icon="lucide:edit" className="h-4 w-4" />
+                          </IconButton>
+                          <IconButton
+                            type="button"
+                            size="sm"
+                            shape="full"
+                            color="danger"
+                            title="Excluir"
+                            aria-label="Excluir profissional"
+                            onClick={() =>
+                              setDeleteTarget({
+                                id: professional.id,
+                                name: professional.user?.name ?? 'este profissional',
+                              })
+                            }
+                          >
+                            <Icon icon="lucide:trash-2" className="h-4 w-4" />
+                          </IconButton>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -303,6 +364,63 @@ const HealthProfessionalListPage = () => {
             </div>
           </Card>
         )}
+
+        {/* Modal de criação/edição com o formulário do módulo */}
+        <Modal open={isFormOpen} size="3xl" onBackdropClick={closeForm}>
+          {isFormOpen && (
+            <ProfessionalForm
+              id={formTargetId ?? undefined}
+              onSuccess={handleFormSuccess}
+              onClose={closeForm}
+            />
+          )}
+        </Modal>
+
+        {/* Modal de confirmação de exclusão */}
+        <Modal
+          open={!!deleteTarget}
+          size="sm"
+          onBackdropClick={() => !deleting && setDeleteTarget(null)}
+        >
+          <Card shape="curved" className="p-6">
+            <div className="flex flex-col items-center text-center">
+              <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-danger-100 text-danger-500 dark:bg-danger-500/20 dark:text-danger-400">
+                <Icon icon="lucide:alert-triangle" className="h-7 w-7" />
+              </div>
+              <h3 className="font-sans text-lg font-medium text-muted-800 dark:text-muted-100">
+                Excluir profissional
+              </h3>
+              <p className="mt-1 font-sans text-sm text-muted-500 dark:text-muted-400">
+                Tem certeza que deseja excluir{' '}
+                <span className="font-medium text-muted-700 dark:text-muted-200">
+                  {deleteTarget?.name}
+                </span>
+                ? Esta ação não poderá ser desfeita.
+              </p>
+            </div>
+            <div className="mt-6 flex items-center justify-center gap-2">
+              <Button
+                type="button"
+                color="muted"
+                shape="smooth"
+                onClick={() => setDeleteTarget(null)}
+                disabled={deleting}
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="button"
+                color="danger"
+                shape="smooth"
+                loading={deleting}
+                disabled={deleting}
+                onClick={handleConfirmDelete}
+              >
+                Excluir
+              </Button>
+            </div>
+          </Card>
+        </Modal>
       </main>
     </Layout>
   );

@@ -15,6 +15,12 @@ const appRoutes = [
   '/health-insurance',
   '/health-items',
   '/health-patient',
+  '/users',
+  '/accounts',
+  '/medical-care',
+  '/benefits',
+  '/orders',
+  '/financial',
 ];
 
 export async function middleware(req: NextRequest) {

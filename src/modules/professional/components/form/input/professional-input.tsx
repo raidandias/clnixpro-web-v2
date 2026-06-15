@@ -49,7 +49,16 @@ const MaskedInput = React.forwardRef<HTMLInputElement, any>(
 
 MaskedInput.displayName = 'MaskedInput';
 
-export default function ProfessionalInput() {
+interface ProfessionalInputProps {
+  /**
+   * Em modo de edição apenas a ocupação é editável (o back-end de update aceita
+   * somente `ocupation`). Os demais campos são exibidos como somente leitura e o
+   * campo de senha é ocultado.
+   */
+  isEdit?: boolean;
+}
+
+export default function ProfessionalInput({ isEdit = false }: ProfessionalInputProps) {
   const {
     register,
     control,
@@ -65,6 +74,7 @@ export default function ProfessionalInput() {
             placeholder="Nome do profissional"
             error={errors.name?.message as string}
             icon="lucide:user"
+            disabled={isEdit}
             {...register('name')}
           />
         </div>
@@ -75,24 +85,27 @@ export default function ProfessionalInput() {
             placeholder="Email do profissional"
             error={errors.email?.message as string}
             icon="lucide:mail"
+            disabled={isEdit}
             {...register('email')}
           />
         </div>
       </div>
 
       <div className="grid grid-cols-12 gap-4">
-        <div className="col-span-12 lg:col-span-6">
-          <Input
-            label="Senha"
-            type="password"
-            placeholder="Senha"
-            error={errors.password?.message as string}
-            icon="lucide:lock"
-            {...register('password')}
-          />
-        </div>
+        {!isEdit && (
+          <div className="col-span-12 lg:col-span-6">
+            <Input
+              label="Senha"
+              type="password"
+              placeholder="Senha"
+              error={errors.password?.message as string}
+              icon="lucide:lock"
+              {...register('password')}
+            />
+          </div>
+        )}
 
-        <div className="col-span-12 lg:col-span-6">
+        <div className={isEdit ? 'col-span-12' : 'col-span-12 lg:col-span-6'}>
           <Input
             label="Ocupação"
             placeholder="Ocupação do profissional"
@@ -111,6 +124,7 @@ export default function ProfessionalInput() {
             render={({ field }) => (
               <MaskedInput
                 error={errors.dateOfBirth?.message as string}
+                disabled={isEdit}
                 {...field}
               />
             )}
@@ -123,6 +137,7 @@ export default function ProfessionalInput() {
             placeholder="URL da foto"
             error={errors.photo?.message as string}
             icon="lucide:image"
+            disabled={isEdit}
             {...register('photo')}
           />
         </div>
@@ -135,6 +150,7 @@ export default function ProfessionalInput() {
             placeholder="DDI"
             error={errors.countryCodePhone?.message as string}
             icon="lucide:phone"
+            disabled={isEdit}
             {...register('countryCodePhone')}
           />
         </div>
@@ -145,6 +161,7 @@ export default function ProfessionalInput() {
             placeholder="DDD"
             error={errors.areaCodePhone?.message as string}
             icon="lucide:phone"
+            disabled={isEdit}
             {...register('areaCodePhone')}
           />
         </div>
@@ -155,6 +172,7 @@ export default function ProfessionalInput() {
             placeholder="Número de telefone"
             error={errors.phoneNumber?.message as string}
             icon="lucide:phone"
+            disabled={isEdit}
             {...register('phoneNumber')}
           />
         </div>

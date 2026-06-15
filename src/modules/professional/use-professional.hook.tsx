@@ -89,6 +89,19 @@ export function useProfessional() {
     }
   };
 
+  const remove = async (id: string) => {
+    setLoading(true);
+    try {
+      const result = await ProfessionalService.remove(id);
+      return result;
+    } catch (err: any) {
+      setError(err.response?.data);
+      throw err.response?.data;
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return {
     loading,
     error,
@@ -98,5 +111,6 @@ export function useProfessional() {
     findById,
     create,
     update,
+    remove,
   };
 }

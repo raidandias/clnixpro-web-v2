@@ -6,13 +6,13 @@ import type {
 import { useEffect, useCallback, useState } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useRouter } from 'next/router';
 import { Icon } from '@iconify/react';
 
 import Modal from '@/components/elements/base/modal/Modal';
 import Card from '@/components/elements/base/card/Card';
 import Button from '@/components/elements/base/button/Button';
 import IconButton from '@/components/elements/base/button-icon/IconButton';
+import { FormSkeleton, ErrorState } from '@/components/elements/base/skeleton';
 
 import { formatDate } from '@/utils/date';
 import { notifyError, notifySuccess } from '@/utils/notify';
@@ -26,6 +26,7 @@ import ItemHealthInsuranceForm from '@/modules/health/item-health-insurance/comp
 export interface ItemProductFormProps {
   id?: string;
   onSuccess?: () => void;
+  onClose?: () => void;
   onDataReceived?: (data: any) => void;
   defaultValues?: Partial<FormData>;
 }
@@ -40,8 +41,7 @@ interface FormData {
   expiryAt: string;
 }
 
-const ItemProductForm = ({ id, onSuccess, onDataReceived, defaultValues }: ItemProductFormProps) => {
-  const router = useRouter();
+const ItemProductForm = ({ id, onSuccess, onClose, onDataReceived, defaultValues }: ItemProductFormProps) => {
   const { product, loading, error, findOne, create, update } = useItemCatalogProduct();
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -97,14 +97,10 @@ const ItemProductForm = ({ id, onSuccess, onDataReceived, defaultValues }: ItemP
         expiryAt: formatDate(data.expiryAt, 'yyyy-mm-dd')
       };
 
-      let result;
       if (id) {
-        result = await update(id, formattedData as UpdateItemCatalogProductInputBodyDto);
+        await update(id, formattedData as UpdateItemCatalogProductInputBodyDto);
       } else {
-        result = await create(formattedData as CreateItemCatalogProductInputBodyDto);
-        // Redireciona para a página de edição e abre o modal de convênio
-        router.push(`/health-items/product/save?id=${result.id}`);
-        setIsModalOpen(true);
+        await create(formattedData as CreateItemCatalogProductInputBodyDto);
       }
 
       notifySuccess('Produto salvo com sucesso!');
@@ -115,7 +111,12 @@ const ItemProductForm = ({ id, onSuccess, onDataReceived, defaultValues }: ItemP
     } catch (error: any) {
       notifyError(error?.message || 'Erro ao salvar produto');
     }
-  }, [id, create, update, onSuccess, router]);
+  }, [id, create, update, onSuccess]);
+
+  // Em modo edicao, enquanto carrega o registro mostra o skeleton do formulario.
+  const isLoadingRecord = !!id && loading && !product;
+  // Erro ao carregar o registro (somente em edicao, antes de termos dados).
+  const isLoadErrorRecord = !!id && !!error && !product;
 
   return (
     <FormProvider {...methods}>
@@ -132,21 +133,65 @@ const ItemProductForm = ({ id, onSuccess, onDataReceived, defaultValues }: ItemP
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <IconButton type="button" size="sm" onClick={() => setIsModalOpen(true)}>
-                  <Icon icon="mingcute:classify-2-fill" className="h-4 w-4" />
-                </IconButton>
+                {id ? (
+                  <IconButton
+                    type="button"
+                    size="sm"
+                    title="Convênios"
+                    onClick={() => setIsModalOpen(true)}
+                  >
+                    <Icon icon="mingcute:classify-2-fill" className="h-4 w-4" />
+                  </IconButton>
+                ) : null}
+                {onClose ? (
+                  <IconButton
+                    type="button"
+                    size="sm"
+                    shape="full"
+                    title="Fechar"
+                    onClick={onClose}
+                  >
+                    <Icon icon="lucide:x" className="h-4 w-4" />
+                  </IconButton>
+                ) : null}
               </div>
             </div>
 
-            <div className="p-6 md:p-8">
-              <ItemProductInput />
-            </div>
+            {isLoadErrorRecord ? (
+              <div className="p-6 md:p-8">
+                <ErrorState
+                  title="Erro ao carregar produto"
+                  description="Não foi possível obter as informações deste produto. Tente novamente."
+                  onRetry={() => id && findOne(id)}
+                />
+              </div>
+            ) : isLoadingRecord ? (
+              <div className="p-6 md:p-8">
+                <FormSkeleton fields={5} className="!border-0 !bg-transparent !p-0 dark:!bg-transparent" />
+              </div>
+            ) : (
+              <>
+                <div className="p-6 md:p-8">
+                  <ItemProductInput />
+                </div>
 
-            <div className="flex items-center justify-end gap-2 border-t border-muted-200 px-6 py-4 dark:border-muted-800 md:px-8">
-              <Button type="submit" loading={loading}>
-                {id ? 'Atualizar' : 'Cadastrar'}
-              </Button>
-            </div>
+                <div className="flex items-center justify-end gap-2 border-t border-muted-200 px-6 py-4 dark:border-muted-800 md:px-8">
+                  {onClose ? (
+                    <Button
+                      type="button"
+                      variant="outlined"
+                      color="muted"
+                      onClick={onClose}
+                    >
+                      Cancelar
+                    </Button>
+                  ) : null}
+                  <Button type="submit" color="primary" loading={loading}>
+                    {id ? 'Atualizar' : 'Cadastrar'}
+                  </Button>
+                </div>
+              </>
+            )}
           </Card>
         </div>
       </form>

@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { useRouter } from 'next/router';
 
 import Card from '@/components/elements/base/card/Card';
 import HeadCell from '@/components/elements/base/datatable/HeadCell';
@@ -17,6 +16,8 @@ interface PatientListProps {
   loading: boolean;
   error: boolean;
   onRetry?: () => void;
+  onView?: (id: string) => void;
+  onCreate?: () => void;
 }
 
 export default function PatientList({
@@ -24,8 +25,9 @@ export default function PatientList({
   loading,
   error,
   onRetry,
+  onView,
+  onCreate,
 }: PatientListProps) {
-  const router = useRouter();
   const [sorted, setSorted] = useState<{ field: string; rule: 'asc' | 'desc' }>(
     {
       field: 'name',
@@ -63,7 +65,7 @@ export default function PatientList({
         title="Nenhum paciente cadastrado"
         description="Comece vinculando o primeiro paciente da sua clínica."
         actionLabel="Novo Paciente"
-        onAction={() => router.push('/health-patient/save')}
+        onAction={onCreate}
       />
     );
   }
@@ -147,12 +149,17 @@ export default function PatientList({
                 </td>
                 <td className="px-4 py-3 text-end">
                   <DropdownAction>
-                    <ActionItem
-                      icon="lucide:eye"
-                      text="Visualizar"
-                      subtext="Ver o paciente"
-                      href={`/health-patient/save?id=${patient.id}`}
-                    />
+                    <button
+                      type="button"
+                      onClick={() => onView?.(patient.id)}
+                      className="w-full text-start"
+                    >
+                      <ActionItem
+                        icon="lucide:eye"
+                        text="Visualizar"
+                        subtext="Ver o paciente"
+                      />
+                    </button>
                   </DropdownAction>
                 </td>
               </tr>

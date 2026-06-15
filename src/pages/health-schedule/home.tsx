@@ -1,620 +1,410 @@
-import { useRouter } from 'next/router';
-import { Toaster } from 'react-hot-toast';
-import React, { useEffect, useState, useCallback } from 'react';
-import { Icon } from "@iconify/react";
-import Input from "@/components/elements/form/input/Input";
-import debounce from 'lodash/debounce';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Icon } from '@iconify/react';
 
 import Layout from '@/layouts/Default';
-import 'react-loading-skeleton/dist/skeleton.css';
-import ButtonLink from '@/components/elements/base/button-link/ButtonLink';
-import ProfessionalForm from '@/modules/professional/components/form/professional-form';
+import Card from '@/components/elements/base/card/Card';
+import Button from '@/components/elements/base/button/Button';
+import IconButton from '@/components/elements/base/button-icon/IconButton';
+import Modal from '@/components/elements/base/modal/Modal';
+import HeadCell from '@/components/elements/base/datatable/HeadCell';
 import { CalendarBig } from '@/components/elements/base/calendar-big/CalendarBig';
-import RadioHeadless from "@/components/elements/form/radio/RadioHeadless";
-import Card from "@/components/elements/base/card/Card";
-import Link from 'next/link';
-import { useProfessional } from '@/modules/professional/use-professional.hook';
+import type { CalendarEvent } from '@/components/elements/base/calendar-big/types';
+import {
+  TableSkeleton,
+  EmptyState,
+  ErrorState,
+} from '@/components/elements/base/skeleton';
+import ScheduleForm from '@/modules/schedule/components/form/schedule-form';
+import { useSchedule } from '@/modules/schedule/use-schedule.hook';
+import { ScheduleStatus } from '@/sdk/schedule';
+import { notifyError, notifySuccess } from '@/utils/notify';
+
+const statusLabels: Record<string, string> = {
+  [ScheduleStatus.Waiting]: 'Aguardando',
+  [ScheduleStatus.Confirmed]: 'Confirmado',
+  [ScheduleStatus.Canceled]: 'Cancelado',
+  [ScheduleStatus.Completed]: 'Concluído',
+};
+
+const statusBadgeClasses: Record<string, string> = {
+  [ScheduleStatus.Waiting]:
+    'bg-warning-100 text-warning-700 dark:bg-warning-500/20 dark:text-warning-300',
+  [ScheduleStatus.Confirmed]:
+    'bg-info-100 text-info-700 dark:bg-info-500/20 dark:text-info-300',
+  [ScheduleStatus.Canceled]:
+    'bg-danger-100 text-danger-700 dark:bg-danger-500/20 dark:text-danger-300',
+  [ScheduleStatus.Completed]:
+    'bg-success-100 text-success-700 dark:bg-success-500/20 dark:text-success-300',
+};
+
+const dateTimeFormatter = new Intl.DateTimeFormat('pt-BR', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+
+function formatDateTime(value?: string): string {
+  if (!value) return '-';
+  const date = new Date(value);
+  if (isNaN(date.getTime())) return '-';
+  return dateTimeFormatter.format(date);
+}
 
 const HealthScheduleHome = () => {
-  const router = useRouter();
-  const { id } = router.query;
-  const [isLoadingPage, setIsLoadingPage] = useState<boolean>(false);
-  const [activeDoctor, setActiveDoctor] = useState<string>('1');
-  const [searchTerm, setSearchTerm] = useState<string>('');
-  const { professionals, loading, findAll } = useProfessional();
+  const { schedules, loading, error, findAll, remove } = useSchedule();
 
-  // Debounced search function
-  const debouncedSearch = useCallback(
-    debounce((term: string) => {
-      findAll({
-        perPage: "5",
-        userName: term,
-      });
-    }, 500),
-    []
+  const [sorted, setSorted] = useState<{ field: string; rule: 'asc' | 'desc' }>(
+    {
+      field: 'startAt',
+      rule: 'asc',
+    },
   );
 
-  // Handle search input change
-  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    setSearchTerm(value);
-    debouncedSearch(value);
-  };
+  // Modal de criação/edição: `undefined` = fechado, `null` = criação,
+  // `string` = edição do registro com aquele id.
+  const [formTargetId, setFormTargetId] = useState<string | null | undefined>(
+    undefined,
+  );
+  const isFormOpen = formTargetId !== undefined;
+
+  // Modal de confirmação de exclusão.
+  const [deleteTarget, setDeleteTarget] = useState<{
+    id: string;
+    label: string;
+  } | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
-    findAll({ perPage: "5" });
+    loadSchedules();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const initialFormData = {
-    id: null as string | null,
-    name: '',
-    email: '',
-    ocupation: '',
+  const loadSchedules = async () => {
+    try {
+      await findAll({ perPage: '100' });
+    } catch {
+      // erro tratado via estado `error` do hook
+    }
   };
 
-  const [formData, setFormData] = useState(initialFormData);
+  const openCreate = () => setFormTargetId(null);
+  const openEdit = (id: string) => setFormTargetId(id);
+  const closeForm = () => setFormTargetId(undefined);
 
-  if (isLoadingPage) {
-    return (
-      <Layout title="Carregando informações" color="muted">
-        <main className="mx-auto max-w-7xl flex items-center justify-center">
-          <div className="pt-8 text-center">
-            <h1 className="mx-auto mb-4 text-base text-muted-400">
-              Estamos carregando as informações
-            </h1>
-            <div className="md:col-span-10 sm:col-span-4 ltablet:col-span-4">
-              <div role="status" className="flex animate-pulse">
-                <div className="ml-4 mt-2 w-full">
-                  <h3 className="h-3 bg-gray-300 rounded-full w-[620px] mb-4"></h3>
-                  <p className="h-2 bg-gray-300 rounded-full w-[620px] mb-2.5"></p>
-                  <p className="h-2 bg-gray-300 rounded-full w-[620px] mb-2.5"></p>
-                </div>
-              </div>
-
-              <div className="col-span-12 lg:col-span-4 ltablet:col-span-4">
-                <div role="status" className="flex animate-pulse">
-                  <div className="ml-4 mt-2 w-full">
-                    <h3 className="h-3 bg-gray-300 rounded-full w-[620px] mb-4"></h3>
-                    <p className="h-2 bg-gray-300 rounded-full w-[620px] mb-2.5"></p>
-                    <p className="h-2 bg-gray-300 rounded-full w-[620px] mb-2.5"></p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="col-span-12 lg:col-span-4 ltablet:col-span-4">
-                <div role="status" className="flex animate-pulse">
-                  <div className="ml-4 mt-2 w-full">
-                    <h3 className="h-3 bg-gray-300 rounded-full w-[620px] mb-4"></h3>
-                    <p className="h-2 bg-gray-300 rounded-full w-[620px] mb-2.5"></p>
-                    <p className="h-2 bg-gray-300 rounded-full w-[620px] mb-2.5"></p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </main>
-      </Layout>
-    );
-  }
-
-  const handleSuccess = () => {
-    router.push('/health-schedule/home');
+  const handleFormSuccess = async () => {
+    closeForm();
+    await loadSchedules();
   };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    try {
+      setDeleting(true);
+      await remove(deleteTarget.id);
+      notifySuccess('Agendamento excluído com sucesso!');
+      setDeleteTarget(null);
+      await loadSchedules();
+    } catch (err: any) {
+      notifyError(err?.error?.message || 'Erro ao excluir agendamento');
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const handleSort = (field: string, rule: 'asc' | 'desc') => {
+    setSorted({ field, rule });
+  };
+
+  const list = useMemo(() => schedules?.data ?? [], [schedules]);
+  const hasData = list.length > 0;
+  const showError = !loading && !!error;
+  const showEmpty = !loading && !error && !hasData;
+  const showTable = !loading && !error && hasData;
+
+  // Eventos reais para o calendário (mantém o calendário funcional).
+  const events: CalendarEvent[] = useMemo(
+    () =>
+      list
+        .map((item: any) => {
+          const start = new Date(item.startAt);
+          const end = new Date(item.endAt);
+          if (isNaN(start.getTime()) || isNaN(end.getTime())) return null;
+          const professionalName = item.hostProfessional?.user?.name;
+          const patientName = item.patient?.user?.name;
+          return {
+            id: item.id,
+            title:
+              patientName && professionalName
+                ? `${patientName} • ${professionalName}`
+                : patientName || professionalName || 'Agendamento',
+            start,
+            end,
+            type: 'appointment',
+            participants: [
+              patientName && {
+                id: item.patientId,
+                name: patientName,
+                role: 'Paciente',
+                email: item.patient?.user?.email,
+              },
+              professionalName && {
+                id: item.hostProfessionalId,
+                name: professionalName,
+                role: item.hostProfessional?.ocupation || 'Profissional',
+                email: item.hostProfessional?.user?.email,
+              },
+            ].filter(Boolean),
+          } as CalendarEvent;
+        })
+        .filter(Boolean) as CalendarEvent[],
+    [list],
+  );
 
   return (
-    <Layout
-      title={id && formData.name ? formData.name : 'Novo Profissional'}
-      color="muted"
-    >
-      <Toaster
-        position="top-center"
-        toastOptions={{
-          className:
-            'font-sans text-sm bg-white dark:bg-muted-800 dark:text-white',
-        }}
-      />
-      <main className="mx-auto max-w-7xl">
-        <div className="mb-12 flex items-center justify-between">
-          <div className="flex items-center">
-            <h2 className="font-sans text-2xl font-light leading-[1.125] text-muted-800 dark:text-muted-100">
+    <Layout title="Agenda" color="muted">
+      <main id="schedule-list-wrapper" className="mx-auto max-w-7xl">
+        {/* Header */}
+        <div className="mb-6 flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
+          <div className="flex flex-col">
+            <h2 className="font-sans text-2xl font-light leading-tight text-muted-800 dark:text-muted-100">
               Gerenciar Agendamentos
             </h2>
+            <p className="font-sans text-sm text-muted-400">
+              Visualize a agenda e gerencie os agendamentos da sua clínica.
+            </p>
           </div>
-          <div>
-            <ButtonLink href="/health-schedule/home" color="muted">
-              Novo Agendamento
-            </ButtonLink>
+          <div className="flex w-full items-center justify-end md:w-auto">
+            <Button
+              type="button"
+              color="primary"
+              shape="smooth"
+              onClick={openCreate}
+              className="flex items-center gap-2"
+            >
+              <Icon icon="lucide:plus" className="h-4 w-4" />
+              <span>Novo agendamento</span>
+            </Button>
           </div>
         </div>
 
-        <div className='grid grid-cols-12 gap-4'>
-          <div className='col-span-3'>
-            <form className="mx-auto w-full">
-              <fieldset className="w-full space-y-2">
-                <Input
-                  label="Buscar médico"
-                  placeholder="Nome ou especialidade"
-                  value={searchTerm}
-                  onChange={handleSearchChange}
-                  icon="ph:magnifying-glass-duotone"
-                />
-                <div className="grid grid-cols-12 md:grid-cols-1 gap-4">
-                  {professionals?.data?.map((doctor: any) => (
-                    <RadioHeadless
-                      key={doctor.id}
-                      name="radio_custom"
-                      checked={activeDoctor === doctor.id}
-                      onChange={() => setActiveDoctor(doctor.id)}
+        {/* Calendário (sempre visível e funcional) */}
+        <div className="mb-8">
+          <CalendarBig
+            events={events}
+            onSelectEvent={(event) => openEdit(event.id)}
+            onSelectSlot={() => openCreate()}
+          />
+        </div>
+
+        {/* Loading */}
+        {loading && <TableSkeleton rows={6} cols={5} />}
+
+        {/* Error */}
+        {showError && (
+          <ErrorState
+            title="Erro ao carregar agendamentos"
+            description="Não foi possível obter a lista de agendamentos. Tente novamente."
+            onRetry={loadSchedules}
+          />
+        )}
+
+        {/* Empty */}
+        {showEmpty && (
+          <EmptyState
+            icon="lucide:calendar-plus"
+            title="Nenhum agendamento cadastrado"
+            description="Comece criando o primeiro agendamento da sua clínica."
+            actionLabel="Novo agendamento"
+            onAction={openCreate}
+          />
+        )}
+
+        {/* Data */}
+        {showTable && (
+          <Card color="contrast" shape="curved" className="overflow-hidden">
+            <div className="w-full overflow-x-auto">
+              <table className="w-full border-collapse font-sans">
+                <thead className="border-b border-muted-200 bg-muted-50 dark:border-muted-800 dark:bg-muted-900/40">
+                  <tr>
+                    <th className="w-[24%] px-4 py-3 text-start">
+                      <HeadCell
+                        label="Paciente"
+                        sortField="patient"
+                        sorted={sorted}
+                        onSort={handleSort}
+                      />
+                    </th>
+                    <th className="w-[24%] px-4 py-3 text-start">
+                      <HeadCell
+                        label="Profissional"
+                        sortField="professional"
+                        sorted={sorted}
+                        onSort={handleSort}
+                      />
+                    </th>
+                    <th className="w-[18%] px-4 py-3 text-start">
+                      <HeadCell
+                        label="Início"
+                        sortField="startAt"
+                        sorted={sorted}
+                        onSort={handleSort}
+                      />
+                    </th>
+                    <th className="w-[18%] px-4 py-3 text-start">
+                      <HeadCell
+                        label="Término"
+                        sortField="endAt"
+                        sorted={sorted}
+                        onSort={handleSort}
+                      />
+                    </th>
+                    <th className="w-[10%] px-4 py-3 text-start">
+                      <HeadCell
+                        label="Status"
+                        sortField="status"
+                        sorted={sorted}
+                        onSort={handleSort}
+                      />
+                    </th>
+                    <th className="w-[6%] px-4 py-3 text-end">
+                      <HeadCell label="Ações" sortField="" sorted={sorted} />
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-muted-200 dark:divide-muted-800">
+                  {list.map((schedule: any) => (
+                    <tr
+                      key={schedule.id}
+                      className="transition-colors hover:bg-muted-50 dark:hover:bg-muted-900/40"
                     >
-                      <Card
-                        shape="curved"
-                        className="relative border-2 p-3 peer-checked:!border-success-500 peer-checked:!bg-success-500/10 peer-checked:[&>span]:!opacity-100"
-                      >
-                        <div className="flex items-center">
-                          <img src={doctor.user.photo || "/img/avatars/15.svg"} alt={doctor.user.name} className="w-12 h-12 rounded-full mr-3" />
-                          <div className="flex flex-col">
-                            <h5 className="mb-1 font-sans text-xs font-medium uppercase leading-tight text-muted-500 dark:text-muted-200">
-                              {doctor.user.name}
-                            </h5>
-                            <h6 className="font-sans text-sm font-normal text-muted-800 dark:text-muted-100">
-                              {doctor.ocupation}
-                            </h6>
-                            <div className="font-sans text-xs">
-                              <span className="font-normal text-muted-800 dark:text-muted-100">
-                                {doctor.user.email}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                        <span className="absolute end-2 top-2 block opacity-0">
-                          <Icon
-                            icon="ph:check-circle-duotone"
-                            className="h-5 w-5 text-success-500"
-                          />
+                      <td className="px-4 py-3">
+                        <span className="font-sans text-sm font-medium text-muted-800 dark:text-muted-100">
+                          {schedule.patient?.user?.name ?? '-'}
                         </span>
-                      </Card>
-                    </RadioHeadless>
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className="font-sans text-sm text-muted-500 dark:text-muted-400">
+                          {schedule.hostProfessional?.user?.name ?? '-'}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className="font-sans text-sm text-muted-500 dark:text-muted-400">
+                          {formatDateTime(schedule.startAt)}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className="font-sans text-sm text-muted-500 dark:text-muted-400">
+                          {formatDateTime(schedule.endAt)}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <span
+                          className={`inline-flex items-center rounded-full px-2.5 py-1 font-sans text-xs font-medium ${
+                            statusBadgeClasses[schedule.status] ??
+                            'bg-muted-100 text-muted-600 dark:bg-muted-900 dark:text-muted-300'
+                          }`}
+                        >
+                          {statusLabels[schedule.status] ?? schedule.status}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center justify-end gap-1">
+                          <IconButton
+                            type="button"
+                            size="sm"
+                            shape="full"
+                            title="Editar"
+                            aria-label="Editar agendamento"
+                            onClick={() => openEdit(schedule.id)}
+                          >
+                            <Icon icon="lucide:edit" className="h-4 w-4" />
+                          </IconButton>
+                          <IconButton
+                            type="button"
+                            size="sm"
+                            shape="full"
+                            color="danger"
+                            title="Excluir"
+                            aria-label="Excluir agendamento"
+                            onClick={() =>
+                              setDeleteTarget({
+                                id: schedule.id,
+                                label: schedule.patient?.user?.name
+                                  ? `o agendamento de ${schedule.patient.user.name}`
+                                  : 'este agendamento',
+                              })
+                            }
+                          >
+                            <Icon icon="lucide:trash-2" className="h-4 w-4" />
+                          </IconButton>
+                        </div>
+                      </td>
+                    </tr>
                   ))}
-                </div>
-              </fieldset>
-            </form>
-          </div>
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        )}
 
-          <div className='col-span-9'>
-            <CalendarBig
-              events={[
-                {
-                  id: '1',
-                  title: 'Consulta',
-                  start: new Date(),
-                  end: new Date(new Date().getTime() + 60 * 60 * 1000),
-                  participants: [
-                    {
-                      id: '1',
-                      name: 'Carlos Oliveira',
-                      avatar: '/img/avatars/1.svg',
-                      role: 'Paciente'
-                    },
-                    {
-                      id: '2',
-                      name: 'Dr. Paulo Ribeiro',
-                      role: 'Médico',
-                      avatar: '/img/avatars/15.svg',
-                      email: 'paulo@clinica.com'
-                    }
-                  ]
-                },
-                {
-                  id: '2',
-                  title: 'Consulta 1',
-                  start: new Date(new Date().setHours(8, 0, 0, 0)),
-                  end: new Date(new Date().setHours(9, 0, 0, 0)),
-                  participants: [
-                    {
-                      id: '3',
-                      name: 'João Silva',
-                      avatar: '/img/avatars/3.svg',
-                      role: 'Paciente'
-                    },
-                    {
-                      id: '4',
-                      name: 'Dra. Maria Santos',
-                      role: 'Médica',
-                      avatar: '/img/avatars/8.svg',
-                      email: 'maria@clinica.com'
-                    }
-                  ]
-                },
-                {
-                  id: '3',
-                  title: 'Consulta 2',
-                  start: new Date(new Date().setHours(9, 30, 0, 0)),
-                  end: new Date(new Date().setHours(10, 30, 0, 0)),
-                  participants: [
-                    {
-                      id: '5',
-                      name: 'Ana Beatriz',
-                      avatar: '/img/avatars/5.svg',
-                      role: 'Paciente'
-                    },
-                    {
-                      id: '6',
-                      name: 'Dr. Ricardo Souza',
-                      role: 'Médico',
-                      avatar: '/img/avatars/10.svg',
-                      email: 'ricardo@clinica.com'
-                    }
-                  ]
-                },
-                {
-                  id: '4',
-                  title: 'Consulta 3',
-                  start: new Date(new Date().setHours(11, 0, 0, 0)),
-                  end: new Date(new Date().setHours(12, 0, 0, 0)),
-                  participants: [
-                    {
-                      id: '7',
-                      name: 'Mariana Costa',
-                      avatar: '/img/avatars/7.svg',
-                      role: 'Paciente'
-                    },
-                    {
-                      id: '8',
-                      name: 'Dra. Carla Lima',
-                      role: 'Médica',
-                      avatar: '/img/avatars/12.svg',
-                      email: 'carla@clinica.com'
-                    }
-                  ]
-                },
-                {
-                  id: '5',
-                  title: 'Consulta 4',
-                  start: new Date(new Date().setHours(13, 0, 0, 0)),
-                  end: new Date(new Date().setHours(14, 0, 0, 0)),
-                  participants: [
-                    {
-                      id: '9',
-                      name: 'Pedro Santos',
-                      avatar: '/img/avatars/9.svg',
-                      role: 'Paciente'
-                    },
-                    {
-                      id: '10',
-                      name: 'Dr. Fernando Alves',
-                      role: 'Médico',
-                      avatar: '/img/avatars/14.svg',
-                      email: 'fernando@clinica.com'
-                    }
-                  ]
-                },
-                {
-                  id: '6',
-                  title: 'Consulta 5',
-                  start: new Date(new Date().setHours(14, 30, 0, 0)),
-                  end: new Date(new Date().setHours(15, 30, 0, 0)),
-                  participants: [
-                    {
-                      id: '11',
-                      name: 'Luana Silva',
-                      avatar: '/img/avatars/11.svg',
-                      role: 'Paciente'
-                    },
-                    {
-                      id: '12',
-                      name: 'Dr. João Pedro',
-                      role: 'Médico',
-                      avatar: '/img/avatars/16.svg',
-                      email: 'joao.pedro@clinica.com'
-                    }
-                  ]
-                },
-                {
-                  id: '7',
-                  title: 'Consulta 6',
-                  start: new Date(new Date().setHours(16, 0, 0, 0)),
-                  end: new Date(new Date().setHours(17, 0, 0, 0)),
-                  participants: [
-                    {
-                      id: '13',
-                      name: 'Gabriel Oliveira',
-                      avatar: '/img/avatars/13.svg',
-                      role: 'Paciente'
-                    },
-                    {
-                      id: '14',
-                      name: 'Dra. Beatriz Souza',
-                      role: 'Médica',
-                      avatar: '/img/avatars/18.svg',
-                      email: 'beatriz@clinica.com'
-                    }
-                  ]
-                },
-                {
-                  id: '8',
-                  title: 'Consulta 7',
-                  start: new Date(new Date().setHours(17, 30, 0, 0)),
-                  end: new Date(new Date().setHours(18, 30, 0, 0)),
-                  participants: [
-                    {
-                      id: '15',
-                      name: 'Rafael Alves',
-                      avatar: '/img/avatars/15.svg',
-                      role: 'Paciente'
-                    },
-                    {
-                      id: '16',
-                      name: 'Dr. Luiz Henrique',
-                      role: 'Médico',
-                      avatar: '/img/avatars/19.svg',
-                      email: 'luiz.henrique@clinica.com'
-                    }
-                  ]
-                },
-                {
-                  id: '9',
-                  title: 'Consulta 8',
-                  start: new Date(new Date().setHours(19, 0, 0, 0)),
-                  end: new Date(new Date().setHours(20, 0, 0, 0)),
-                  participants: [
-                    {
-                      id: '17',
-                      name: 'Julia Castro',
-                      avatar: '/img/avatars/17.svg',
-                      role: 'Paciente'
-                    },
-                    {
-                      id: '18',
-                      name: 'Dra. Ana Clara',
-                      role: 'Médica',
-                      avatar: '/img/avatars/20.svg',
-                      email: 'ana.clara@clinica.com'
-                    }
-                  ]
-                },
-                {
-                  id: '10',
-                  title: 'Consulta 9',
-                  start: new Date(new Date().setHours(20, 30, 0, 0)),
-                  end: new Date(new Date().setHours(21, 30, 0, 0)),
-                  participants: [
-                    {
-                      id: '19',
-                      name: 'Vinicius Lima',
-                      avatar: '/img/avatars/19.svg',
-                      role: 'Paciente'
-                    },
-                    {
-                      id: '20',
-                      name: 'Dr. Felipe Augusto',
-                      role: 'Médico',
-                      avatar: '/img/avatars/21.svg',
-                      email: 'felipe.augusto@clinica.com'
-                    }
-                  ]
-                },
-                {
-                  id: '11',
-                  title: 'Consulta 10',
-                  start: new Date(new Date().setHours(22, 0, 0, 0)),
-                  end: new Date(new Date().setHours(23, 0, 0, 0)),
-                  participants: [
-                    {
-                      id: '21',
-                      name: 'Leticia Fernandes',
-                      avatar: '/img/avatars/21.svg',
-                      role: 'Paciente'
-                    },
-                    {
-                      id: '22',
-                      name: 'Dra. Marina Silva',
-                      role: 'Médica',
-                      avatar: '/img/avatars/22.svg',
-                      email: 'marina@clinica.com'
-                    }
-                  ]
-                },
-                {
-                  id: '3',
-                  title: 'Reunião',
-                  start: new Date(new Date().getTime() + 5 * 24 * 60 * 60 * 1000),
-                  end: new Date(new Date().getTime() + 5 * 24 * 60 * 60 * 1000 + 2 * 60 * 60 * 1000),
-                  participants: [
-                    {
-                      id: '23',
-                      name: 'João Pedro',
-                      avatar: '/img/avatars/23.svg',
-                      role: 'Participante'
-                    },
-                    {
-                      id: '24',
-                      name: 'Maria Luiza',
-                      role: 'Participante',
-                      avatar: '/img/avatars/24.svg',
-                      email: 'maria.luiza@clinica.com'
-                    }
-                  ]
-                },
-                {
-                  id: '4',
-                  title: 'Palestra',
-                  start: new Date(new Date().getTime() + 7 * 24 * 60 * 60 * 1000),
-                  end: new Date(new Date().getTime() + 7 * 24 * 60 * 60 * 1000 + 3 * 60 * 60 * 1000),
-                  participants: [
-                    {
-                      id: '25',
-                      name: 'Rafaela Oliveira',
-                      avatar: '/img/avatars/25.svg',
-                      role: 'Participante'
-                    },
-                    {
-                      id: '26',
-                      name: 'Luiz Felipe',
-                      role: 'Participante',
-                      avatar: '/img/avatars/26.svg',
-                      email: 'luiz.felipe@clinica.com'
-                    }
-                  ]
-                },
-                {
-                  id: '5',
-                  title: 'Treinamento',
-                  start: new Date(new Date().getTime() + 10 * 24 * 60 * 60 * 1000),
-                  end: new Date(new Date().getTime() + 10 * 24 * 60 * 60 * 1000 + 4 * 60 * 60 * 1000),
-                  participants: [
-                    {
-                      id: '27',
-                      name: 'Beatriz Souza',
-                      avatar: '/img/avatars/2.svg',
-                      role: 'Participante'
-                    },
-                    {
-                      id: '28',
-                      name: 'Gabriel Alves',
-                      role: 'Participante',
-                      avatar: '/img/avatars/4.svg',
-                      email: 'gabriel.alves@clinica.com'
-                    }
-                  ]
-                },
-                {
-                  id: '6',
-                  title: 'Avaliação',
-                  start: new Date(new Date().getTime() + 12 * 24 * 60 * 60 * 1000),
-                  end: new Date(new Date().getTime() + 12 * 24 * 60 * 60 * 1000 + 45 * 60 * 1000),
-                  participants: [
-                    {
-                      id: '29',
-                      name: 'Juliana Castro',
-                      avatar: '/img/avatars/6.svg',
-                      role: 'Participante'
-                    },
-                    {
-                      id: '30',
-                      name: 'Felipe Henrique',
-                      role: 'Participante',
-                      avatar: '/img/avatars/20.svg',
-                      email: 'felipe.henrique@clinica.com'
-                    }
-                  ]
-                },
-                {
-                  id: '7',
-                  title: 'Consulta Rápida',
-                  start: new Date(new Date().getTime() + 15 * 24 * 60 * 60 * 1000),
-                  end: new Date(new Date().getTime() + 15 * 24 * 60 * 60 * 1000 + 30 * 60 * 1000),
-                  participants: [
-                    {
-                      id: '31',
-                      name: 'Luisa Fernandes',
-                      avatar: '/img/avatars/22.svg',
-                      role: 'Paciente'
-                    },
-                    {
-                      id: '32',
-                      name: 'Dr. Pedro Silva',
-                      role: 'Médico',
-                      avatar: '/img/avatars/24.svg',
-                      email: 'pedro.silva@clinica.com'
-                    }
-                  ]
-                },
-                {
-                  id: '8',
-                  title: 'Consulta Detalhada',
-                  start: new Date(new Date().getTime() + 18 * 24 * 60 * 60 * 1000),
-                  end: new Date(new Date().getTime() + 18 * 24 * 60 * 60 * 1000 + 2 * 60 * 60 * 1000),
-                  participants: [
-                    {
-                      id: '33',
-                      name: 'Rafael Lima',
-                      avatar: '/img/avatars/11.svg',
-                      role: 'Paciente'
-                    },
-                    {
-                      id: '34',
-                      name: 'Dra. Marina Oliveira',
-                      role: 'Médica',
-                      avatar: '/img/avatars/13.svg',
-                      email: 'marina.oliveira@clinica.com'
-                    }
-                  ]
-                },
-                {
-                  id: '9',
-                  title: 'Reunião de Planejamento',
-                  start: new Date(new Date().getTime() + 20 * 24 * 60 * 60 * 1000),
-                  end: new Date(new Date().getTime() + 20 * 24 * 60 * 60 * 1000 + 6 * 60 * 60 * 1000),
-                  participants: [
-                    {
-                      id: '35',
-                      name: 'Beatriz Castro',
-                      avatar: '/img/avatars/16.svg',
-                      role: 'Participante'
-                    },
-                    {
-                      id: '36',
-                      name: 'Luiz Fernando',
-                      role: 'Participante',
-                      avatar: '/img/avatars/18.svg',
-                      email: 'luiz.fernando@clinica.com'
-                    }
-                  ]
-                },
-                {
-                  id: '10',
-                  title: 'Workshop de Equipe',
-                  start: new Date(new Date().getTime() + 22 * 24 * 60 * 60 * 1000),
-                  end: new Date(new Date().getTime() + 22 * 24 * 60 * 60 * 1000 + 5 * 60 * 60 * 1000),
-                  participants: [
-                    {
-                      id: '37',
-                      name: 'Gabriela Souza',
-                      avatar: '/img/avatars/21.svg',
-                      role: 'Participante'
-                    },
-                    {
-                      id: '38',
-                      name: 'Felipe Augusto',
-                      role: 'Participante',
-                      avatar: '/img/avatars/23.svg',
-                      email: 'felipe.augusto@clinica.com'
-                    }
-                  ]
-                },
-                {
-                  id: '11',
-                  title: 'Conferência Anual',
-                  start: new Date(new Date().getTime() + 25 * 24 * 60 * 60 * 1000),
-                  end: new Date(new Date().getTime() + 26 * 24 * 60 * 60 * 1000),
-                  participants: [
-                    {
-                      id: '39',
-                      name: 'Juliana Lima',
-                      avatar: '/img/avatars/25.svg',
-                      role: 'Paciente'
-                    },
-                    {
-                      id: '40',
-                      name: 'Dr. Luiz Carlos',
-                      role: 'Médico',
-                      avatar: '/img/avatars/26.svg',
-                      email: 'luiz.carlos@clinica.com'
-                    }
-                  ]
-                }
-              ]}
-              onSelectEvent={(event) => {
-                // Manipular quando um evento é clicado
-                console.log('Evento selecionado:', event);
-              }}
-              onSelectSlot={(slotInfo) => {
-                // Manipular quando um horário vazio é selecionado
-                console.log('Horário selecionado:', slotInfo);
-              }}
+        {/* Modal de criação/edição com o formulário do módulo */}
+        <Modal open={isFormOpen} size="3xl" onBackdropClick={closeForm}>
+          {isFormOpen && (
+            <ScheduleForm
+              id={formTargetId ?? undefined}
+              onSuccess={handleFormSuccess}
+              onClose={closeForm}
             />
-          </div>
-        </div>
+          )}
+        </Modal>
+
+        {/* Modal de confirmação de exclusão */}
+        <Modal
+          open={!!deleteTarget}
+          size="sm"
+          onBackdropClick={() => !deleting && setDeleteTarget(null)}
+        >
+          <Card shape="curved" className="p-6">
+            <div className="flex flex-col items-center text-center">
+              <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-danger-100 text-danger-500 dark:bg-danger-500/20 dark:text-danger-400">
+                <Icon icon="lucide:alert-triangle" className="h-7 w-7" />
+              </div>
+              <h3 className="font-sans text-lg font-medium text-muted-800 dark:text-muted-100">
+                Excluir agendamento
+              </h3>
+              <p className="mt-1 font-sans text-sm text-muted-500 dark:text-muted-400">
+                Tem certeza que deseja excluir{' '}
+                <span className="font-medium text-muted-700 dark:text-muted-200">
+                  {deleteTarget?.label}
+                </span>
+                ? Esta ação não poderá ser desfeita.
+              </p>
+            </div>
+            <div className="mt-6 flex items-center justify-center gap-2">
+              <Button
+                type="button"
+                color="muted"
+                shape="smooth"
+                onClick={() => setDeleteTarget(null)}
+                disabled={deleting}
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="button"
+                color="danger"
+                shape="smooth"
+                loading={deleting}
+                disabled={deleting}
+                onClick={handleConfirmDelete}
+              >
+                Excluir
+              </Button>
+            </div>
+          </Card>
+        </Modal>
       </main>
     </Layout>
   );

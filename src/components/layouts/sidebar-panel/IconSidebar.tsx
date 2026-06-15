@@ -10,6 +10,12 @@ import {
   PROFESSIONAL,
   PATIENT,
   SCHEDULE,
+  USERS,
+  ACCOUNTS,
+  MEDICAL_CARE,
+  BENEFITS,
+  ORDERS,
+  FINANCIAL,
 } from '@/data/constants/icon-sidabar';
 import ToolTip from '@/components/elements/base/tooltips/Tooltip';
 
@@ -50,6 +56,33 @@ const IconSidebar = () => {
 
           <ToolTip content="Convênios" position="end">
             <SidebarIcon icon="ph:shield-duotone" name={HEALTH_INSURANCE} />
+          </ToolTip>
+
+          <ToolTip content="Usuários" position="end">
+            <SidebarIcon icon="ph:users-duotone" name={USERS} />
+          </ToolTip>
+
+          <ToolTip content="Contas" position="end">
+            <SidebarIcon icon="ph:buildings-duotone" name={ACCOUNTS} />
+          </ToolTip>
+
+          <ToolTip content="Atendimentos" position="end">
+            <SidebarIcon icon="ph:first-aid-kit-duotone" name={MEDICAL_CARE} />
+          </ToolTip>
+
+          <ToolTip content="Benefícios" position="end">
+            <SidebarIcon icon="ph:gift-duotone" name={BENEFITS} />
+          </ToolTip>
+
+          <ToolTip content="Pedidos" position="end">
+            <SidebarIcon icon="ph:shopping-cart-duotone" name={ORDERS} />
+          </ToolTip>
+
+          <ToolTip content="Financeiro" position="end">
+            <SidebarIcon
+              icon="ph:currency-circle-dollar-duotone"
+              name={FINANCIAL}
+            />
           </ToolTip>
         </ul>
 

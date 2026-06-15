@@ -5,6 +5,12 @@ import SidebarMenuHealthItems from './sidebar-menu/SidebarMenuHealthItems';
 import SidebarMenuProfessional from './sidebar-menu/SidebarMenuProfessional';
 import SidebarMenuPatient from './sidebar-menu/SidebarMenuPatient';
 import SidebarMenuSchedule from './sidebar-menu/SidebarMenuSchedule';
+import SidebarMenuUsers from './sidebar-menu/SidebarMenuUsers';
+import SidebarMenuAccounts from './sidebar-menu/SidebarMenuAccounts';
+import SidebarMenuMedicalCare from './sidebar-menu/SidebarMenuMedicalCare';
+import SidebarMenuBenefits from './sidebar-menu/SidebarMenuBenefits';
+import SidebarMenuOrders from './sidebar-menu/SidebarMenuOrders';
+import SidebarMenuFinancial from './sidebar-menu/SidebarMenuFinancial';
 
 const MenuSidebar = () => {
   const {
@@ -67,6 +73,12 @@ const MenuSidebar = () => {
         <SidebarMenuProfessional />
         <SidebarMenuPatient />
         <SidebarMenuSchedule />
+        <SidebarMenuUsers />
+        <SidebarMenuAccounts />
+        <SidebarMenuMedicalCare />
+        <SidebarMenuBenefits />
+        <SidebarMenuOrders />
+        <SidebarMenuFinancial />
       </div>
     </nav>
   );

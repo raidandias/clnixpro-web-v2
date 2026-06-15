@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Icon } from '@iconify/react';
 
-import ButtonLink from '@/components/elements/base/button-link/ButtonLink';
+import Button from '@/components/elements/base/button/Button';
+import Modal from '@/components/elements/base/modal/Modal';
 import Layout from '@/layouts/Default';
+import PatientForm from '@/modules/health-patient/components/form/patient-form';
 import PatientList from '@/modules/health-patient/components/list/patient-list';
 import { usePatient } from '@/modules/health-patient/use-patient.hook';
 import type { PageInfo } from '@/sdk/health-patient';
@@ -24,6 +26,10 @@ const HealthPatientListPage = () => {
   const [perPage] = useState(20);
   const [page, setPage] = useState(1);
 
+  // Controle do modal (criação / visualização).
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | undefined>(undefined);
+
   useEffect(() => {
     loadPatients();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -43,6 +49,26 @@ const HealthPatientListPage = () => {
     } catch {
       // erro tratado via estado `error` do hook
     }
+  };
+
+  const handleOpenCreate = () => {
+    setSelectedId(undefined);
+    setIsModalOpen(true);
+  };
+
+  const handleOpenView = (id: string) => {
+    setSelectedId(id);
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setSelectedId(undefined);
+  };
+
+  const handleSuccess = async () => {
+    handleCloseModal();
+    await loadPatients();
   };
 
   const changePage = (target: string | number) => {
@@ -86,13 +112,15 @@ const HealthPatientListPage = () => {
             </p>
           </div>
           <div className="flex w-full items-center justify-end md:w-auto">
-            <ButtonLink
-              href="/health-patient/save"
+            <Button
+              type="button"
+              color="primary"
+              onClick={handleOpenCreate}
               className="flex items-center gap-2"
             >
               <Icon icon="lucide:plus" className="h-4 w-4" />
               <span>Novo Paciente</span>
-            </ButtonLink>
+            </Button>
           </div>
         </div>
 
@@ -102,6 +130,8 @@ const HealthPatientListPage = () => {
           loading={loading}
           error={!!error}
           onRetry={loadPatients}
+          onView={handleOpenView}
+          onCreate={handleOpenCreate}
         />
 
         {/* Paginação */}
@@ -180,6 +210,18 @@ const HealthPatientListPage = () => {
             </div>
           </div>
         )}
+
+        {/* Modal de criação / visualização (o formulário é auto-contido) */}
+        <Modal open={isModalOpen} size="xl" onBackdropClick={handleCloseModal}>
+          {isModalOpen && (
+            <PatientForm
+              key={selectedId ?? 'new'}
+              id={selectedId}
+              onSuccess={handleSuccess}
+              onClose={handleCloseModal}
+            />
+          )}
+        </Modal>
       </main>
     </Layout>
   );
